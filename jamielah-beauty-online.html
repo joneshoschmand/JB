@@ -1,0 +1,2579 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Jamielah Beauty" />
+  <meta name="theme-color" content="#F7F2EC" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href='data:application/manifest+json,{"name":"Jamielah Beauty","short_name":"Jamielah","display":"standalone","background_color":"%23F7F2EC","theme_color":"%232A2520","start_url":".","scope":"."}' />
+  <title>Jamielah Beauty – Studioverwaltung (Online)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    :root {
+      --jb-bg: #F7F2EC;
+      --jb-bg-alt: #FCF8F3;
+      --jb-surface: #FFFFFF;
+      --jb-border: #E8DDD0;
+      --jb-border-soft: #F0E8DD;
+      --jb-text: #2A2520;
+      --jb-text-soft: #5C5147;
+      --jb-muted: #8A7E70;
+      --jb-accent: #B08968;
+      --jb-accent-deep: #8B6A4F;
+      --jb-accent-soft: #E9D5C4;
+      --jb-rose: #C9A38C;
+      --jb-rose-soft: #F2E4D8;
+      --jb-sage: #87A878;
+      --jb-error: #B8574C;
+    }
+    body { font-family: 'Outfit', sans-serif; color: var(--jb-text); background: var(--jb-bg); margin: 0; }
+    .jb-display { font-family: 'Cormorant Garamond', serif; letter-spacing: -0.01em; }
+    .jb-italic { font-family: 'Cormorant Garamond', serif; font-style: italic; }
+    .jb-shadow { box-shadow: 0 1px 3px rgba(42,37,32,0.04), 0 4px 12px rgba(42,37,32,0.04); }
+    .jb-shadow-lg { box-shadow: 0 4px 16px rgba(42,37,32,0.08), 0 16px 40px rgba(42,37,32,0.08); }
+    .jb-hairline { background: linear-gradient(90deg, transparent, var(--jb-border) 20%, var(--jb-border) 80%, transparent); height: 1px; }
+    .jb-input {
+      background: var(--jb-surface); border: 1px solid var(--jb-border); border-radius: 6px;
+      padding: 10px 14px; font-family: 'Outfit', sans-serif; font-size: 14px;
+      color: var(--jb-text); transition: border-color .15s, box-shadow .15s; width: 100%;
+      box-sizing: border-box;
+    }
+    .jb-input:focus { outline: none; border-color: var(--jb-accent); box-shadow: 0 0 0 3px rgba(176,137,104,0.12); }
+    .jb-btn-primary {
+      background: var(--jb-text); color: var(--jb-bg-alt); padding: 10px 20px;
+      border: none; cursor: pointer;
+      border-radius: 6px; font-size: 14px; font-weight: 500; letter-spacing: .02em;
+      transition: background .15s, transform .1s; display: inline-flex; align-items: center; gap: 8px;
+      font-family: 'Outfit', sans-serif;
+    }
+    .jb-btn-primary:hover { background: var(--jb-accent-deep); }
+    .jb-btn-primary:active { transform: translateY(1px); }
+    .jb-btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+    .jb-btn-ghost {
+      background: transparent; color: var(--jb-text); padding: 9px 16px; border-radius: 6px;
+      font-size: 14px; font-weight: 500; border: 1px solid var(--jb-border);
+      transition: background .15s, border-color .15s; display: inline-flex; align-items: center; gap: 8px;
+      cursor: pointer; font-family: 'Outfit', sans-serif;
+    }
+    .jb-btn-ghost:hover { background: var(--jb-bg-alt); border-color: var(--jb-accent); }
+    .jb-btn-danger {
+      background: transparent; color: var(--jb-error); padding: 9px 16px; border-radius: 6px;
+      font-size: 14px; font-weight: 500; transition: background .15s; border: none; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif;
+    }
+    .jb-btn-danger:hover { background: rgba(184,87,76,0.08); }
+    .jb-card { background: var(--jb-surface); border: 1px solid var(--jb-border-soft); border-radius: 8px; }
+    .jb-tab {
+      padding: 8px 16px; font-size: 14px; font-weight: 500; color: var(--jb-muted);
+      border-radius: 6px; transition: color .15s, background .15s; border: none;
+      background: transparent; cursor: pointer; font-family: 'Outfit', sans-serif;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .jb-tab:hover { color: var(--jb-text); }
+    .jb-tab-active { color: var(--jb-text); background: var(--jb-bg-alt); }
+    .jb-loc-pill {
+      padding: 7px 14px; font-size: 13px; border-radius: 999px; transition: all .15s;
+      font-weight: 500; letter-spacing: .01em; border: none; cursor: pointer;
+      font-family: 'Outfit', sans-serif;
+    }
+    .jb-loc-active { background: var(--jb-text); color: var(--jb-bg-alt); }
+    .jb-loc-inactive { color: var(--jb-muted); background: transparent; }
+    .jb-loc-inactive:hover { color: var(--jb-text); }
+    .jb-fade-in { animation: jbFade .3s ease-out; }
+    .jb-slide-up { animation: jbSlideUp .3s ease-out; }
+    @keyframes jbFade { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes jbSlideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .jb-no-scrollbar::-webkit-scrollbar { display: none; }
+    .jb-no-scrollbar { scrollbar-width: none; }
+    input[type="date"]::-webkit-calendar-picker-indicator,
+    input[type="time"]::-webkit-calendar-picker-indicator { opacity: .4; cursor: pointer; }
+    select.jb-input { appearance: none; background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238A7E70' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'/%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right 12px center; background-size: 14px; padding-right: 36px; }
+    .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    input[type="color"] { -webkit-appearance: none; appearance: none; border: none; padding: 0; }
+    input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    input[type="color"]::-webkit-color-swatch { border: 2px solid var(--jb-border); border-radius: 50%; }
+
+    /* ===== RESPONSIVE STYLES ===== */
+    @media (max-width: 900px) {
+      .jb-detail-grid { grid-template-columns: 1fr !important; }
+      .jb-detail-grid > div:last-child { order: -1; }
+    }
+    @media (max-width: 768px) {
+      header > div { padding: 14px 16px !important; gap: 10px !important; }
+      main { padding: 20px 16px !important; }
+      .jb-display.text-4xl { font-size: 28px !important; line-height: 1.1 !important; }
+      .jb-display.text-3xl { font-size: 24px !important; }
+      .jb-display.text-2xl { font-size: 20px !important; }
+      .jb-modal-grid-2 { grid-template-columns: 1fr !important; }
+      .jb-tab-label { display: none !important; }
+      .jb-search-label { display: none !important; }
+      .jb-header-tagline { display: none !important; }
+    }
+    @media (max-width: 640px) {
+      header { position: sticky; top: 0; z-index: 30; }
+      .jb-modal-padding { padding: 16px !important; }
+      .jb-modal-padding-x { padding-left: 16px !important; padding-right: 16px !important; }
+      .jb-card.p-7 { padding: 18px !important; }
+      .jb-card.p-5 { padding: 14px !important; }
+      .jb-search-input-wrap { width: 100% !important; }
+      .jb-search-input-wrap input { width: 100% !important; }
+    }
+    @media (max-width: 480px) {
+      .jb-display.text-4xl { font-size: 24px !important; }
+      .jb-loc-pill { padding: 6px 11px !important; font-size: 12px !important; }
+    }
+    /* Safe-area for iOS PWA */
+    @supports (padding: max(0px)) {
+      header > div { padding-top: max(20px, env(safe-area-inset-top)); }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel" data-presets="react">
+const { useState, useEffect, useMemo, useRef } = React;
+
+// ============================================================
+//                    KONFIGURATION
+// ============================================================
+// Tragen Sie hier Ihre Supabase-Daten ein.
+// Anleitung: Siehe Datei „Supabase-Einrichtung.md"
+// ------------------------------------------------------------
+const SUPABASE_URL = 'https://fdlqnbjmogdmtnteakvd.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZkbHFuYmptb2dkbXRudGVha3ZkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzcxMzAwNjgsImV4cCI6MjA5MjcwNjA2OH0.eqVJUAzXo5mIeGwbgwMkp8lKbkozTNV4gIhq01Jq39o';
+// ============================================================
+
+const isConfigured = SUPABASE_URL && !SUPABASE_URL.includes('IHR-PROJEKT')
+  && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes('IHR-ANON-KEY');
+
+const sb = isConfigured
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true }
+    })
+  : null;
+
+// Convert camelCase ↔ snake_case for DB column names
+const toDb = (obj) => {
+  const out = {};
+  for (const [k, v] of Object.entries(obj)) {
+    if (v === undefined) continue;
+    const dbKey = k.replace(/[A-Z]/g, l => '_' + l.toLowerCase());
+    out[dbKey] = v === '' ? null : v;
+  }
+  return out;
+};
+const fromDb = (obj) => {
+  if (!obj) return obj;
+  const out = {};
+  for (const [k, v] of Object.entries(obj)) {
+    const jsKey = k.replace(/_([a-z])/g, (_, l) => l.toUpperCase());
+    out[jsKey] = v;
+  }
+  return out;
+};
+
+// ---- Responsive hook ----
+function useIsMobile(breakpoint = 768) {
+  const [isMobile, setIsMobile] = useState(
+    typeof window !== 'undefined' && window.innerWidth < breakpoint
+  );
+  useEffect(() => {
+    const handler = () => setIsMobile(window.innerWidth < breakpoint);
+    window.addEventListener('resize', handler);
+    return () => window.removeEventListener('resize', handler);
+  }, [breakpoint]);
+  return isMobile;
+}
+
+// ---- Notification helpers ----
+const notifSupported = typeof window !== 'undefined' && 'Notification' in window;
+const getNotifPermission = () => notifSupported ? Notification.permission : 'unsupported';
+
+const fireNotification = (title, body, tag) => {
+  if (!notifSupported || Notification.permission !== 'granted') return;
+  try {
+    new Notification(title, { body, tag, icon: undefined, silent: false });
+  } catch (e) {
+    console.warn('Notification failed:', e);
+  }
+};
+
+// ============================================================
+//                         ICONS
+// ============================================================
+const Svg = ({ size = 16, children, ...props }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24"
+    fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+    {children}
+  </svg>
+);
+const CalendarIcon = (p) => <Svg {...p}><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></Svg>;
+const Users = (p) => <Svg {...p}><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></Svg>;
+const MapPin = (p) => <Svg {...p}><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></Svg>;
+const Plus = (p) => <Svg {...p}><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></Svg>;
+const Search = (p) => <Svg {...p}><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></Svg>;
+const Edit2 = (p) => <Svg {...p}><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></Svg>;
+const Trash2 = (p) => <Svg {...p}><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></Svg>;
+const Phone = (p) => <Svg {...p}><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></Svg>;
+const Mail = (p) => <Svg {...p}><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></Svg>;
+const Clock = (p) => <Svg {...p}><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></Svg>;
+const X = (p) => <Svg {...p}><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></Svg>;
+const ChevronLeft = (p) => <Svg {...p}><polyline points="15 18 9 12 15 6"/></Svg>;
+const ChevronRight = (p) => <Svg {...p}><polyline points="9 18 15 12 9 6"/></Svg>;
+const ChevronDown = (p) => <Svg {...p}><polyline points="6 9 12 15 18 9"/></Svg>;
+const User = (p) => <Svg {...p}><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></Svg>;
+const Sparkles = (p) => <Svg {...p}><path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3z"/><path d="M19 14l1 3 3 1-3 1-1 3-1-3-3-1 3-1 1-3z"/><path d="M5 14l1 2 2 1-2 1-1 2-1-2-2-1 2-1 1-2z"/></Svg>;
+const FileText = (p) => <Svg {...p}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></Svg>;
+const Cake = (p) => <Svg {...p}><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/><path d="M7 8v3M12 8v3M17 8v3"/><path d="M7 4h.01M12 4h.01M17 4h.01"/></Svg>;
+const Home = (p) => <Svg {...p}><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></Svg>;
+const ArrowLeft = (p) => <Svg {...p}><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></Svg>;
+const Check = (p) => <Svg {...p}><polyline points="20 6 9 17 4 12"/></Svg>;
+const AlertCircle = (p) => <Svg {...p}><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></Svg>;
+const Settings = (p) => <Svg {...p}><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></Svg>;
+const UserPlus = (p) => <Svg {...p}><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></Svg>;
+const Euro = (p) => <Svg {...p}><path d="M4 10h12M4 14h9M19 6.41A6.5 6.5 0 0 0 8.5 12c0 4 3.5 6 7 6 1.5 0 3-.5 4-1.5"/></Svg>;
+const MessageCircle = (p) => <Svg {...p}><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></Svg>;
+const Lock = (p) => <Svg {...p}><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></Svg>;
+const LogOut = (p) => <Svg {...p}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></Svg>;
+const Wifi = (p) => <Svg {...p}><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></Svg>;
+const WifiOff = (p) => <Svg {...p}><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.58 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></Svg>;
+const Bell = (p) => <Svg {...p}><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></Svg>;
+const BellOff = (p) => <Svg {...p}><path d="M13.73 21a2 2 0 0 1-3.46 0"/><path d="M18.63 13A17.89 17.89 0 0 1 18 8"/><path d="M6.26 6.26A5.86 5.86 0 0 0 6 8c0 7-3 9-3 9h14"/><path d="M18 8a6 6 0 0 0-9.33-5"/><line x1="1" y1="1" x2="23" y2="23"/></Svg>;
+const Calculator = (p) => <Svg {...p}><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/><path d="M8 14h.01M12 14h.01M8 18h.01M12 18h.01"/></Svg>;
+
+// ============================================================
+//                       CONSTANTS
+// ============================================================
+const SCHEMA_VERSION = 2;
+
+const LOCATIONS = [
+  { id: 'kaarst', name: 'Kaarst', address: 'Hauptstraße 12, 41564 Kaarst' },
+  { id: 'moenchengladbach', name: 'Mönchengladbach', address: 'Hindenburgstraße 88, 41061 Mönchengladbach' }
+];
+
+const TREATMENTS = [
+  { id: 'face-cleansing',         cat: 'Gesichtsbehandlungen', name: 'Intensive Gesichtsreinigung',          duration: 60,  price: 89  },
+  { id: 'face-antiaging',         cat: 'Gesichtsbehandlungen', name: 'Anti-Aging Behandlung',                duration: 75,  price: 99  },
+  { id: 'face-microneedling',     cat: 'Gesichtsbehandlungen', name: 'Microneedling',                        duration: 90,  price: 119 },
+  { id: 'face-microderm',         cat: 'Gesichtsbehandlungen', name: 'Microdermabrasion',                    duration: 60,  price: 89  },
+  { id: 'face-aquafacial',        cat: 'Gesichtsbehandlungen', name: 'Aquafacial',                           duration: 60,  price: 119 },
+  { id: 'face-algae',             cat: 'Gesichtsbehandlungen', name: 'Algenpeeling',                         duration: 90,  price: 169 },
+  { id: 'face-aqua-needling',     cat: 'Gesichtsbehandlungen', name: 'Aquafacial + Microneedling',           duration: 120, price: 179 },
+  { id: 'face-skin-analysis',     cat: 'Gesichtsbehandlungen', name: 'Hautanalyse + Skin Care Routine',      duration: 30,  price: 30  },
+  { id: 'well-medical-pedi',      cat: 'Wellness',             name: 'Medizinische Fußpflege',               duration: 60,  price: 47  },
+  { id: 'well-pedicure',          cat: 'Wellness',             name: 'Pediküre',                             duration: 60,  price: 39  },
+  { id: 'well-manicure',          cat: 'Wellness',             name: 'Maniküre (inkl. Massage)',             duration: 45,  price: 39  },
+  { id: 'well-fullbody-massage',  cat: 'Wellness',             name: 'Ganzkörpermassage',                    duration: 90,  price: 79  },
+  { id: 'well-back-massage',      cat: 'Wellness',             name: 'Rückenmassage',                        duration: 30,  price: 59  },
+  { id: 'well-back-treatment',    cat: 'Wellness',             name: 'Rückenbehandlung (mit Ausreinigung)',  duration: 60,  price: 79  },
+  { id: 'pmu-powderbrows',        cat: 'Permanent Make-up',    name: 'Powderbrows',                          duration: 150, price: 349 },
+  { id: 'pmu-powderlips',         cat: 'Permanent Make-up',    name: 'Powderlips (Kontur + Vollschattierung)', duration: 180, price: 349 },
+  { id: 'pmu-touchup',            cat: 'Permanent Make-up',    name: 'Nachbehandlung (innerh. 4 Wochen)',    duration: 60,  price: 60  },
+  { id: 'pmu-eyeline',            cat: 'Permanent Make-up',    name: 'Lidstrich',                            duration: 120, price: 275 },
+  { id: 'pmu-underline',          cat: 'Permanent Make-up',    name: 'Unterlid',                             duration: 120, price: 275 },
+  { id: 'extra-brow-pluck',       cat: 'Extras',               name: 'Augenbrauen zupfen',                   duration: 15,  price: 15  },
+  { id: 'extra-brow-tint',        cat: 'Extras',               name: 'Augenbrauen färben',                   duration: 15,  price: 15  },
+  { id: 'extra-brow-pluck-tint',  cat: 'Extras',               name: 'Augenbrauen färben & zupfen',          duration: 30,  price: 25  },
+  { id: 'extra-lashlift',         cat: 'Extras',               name: 'Lashlifting (inkl. Färben)',           duration: 60,  price: 59  },
+  { id: 'extra-browlift',         cat: 'Extras',               name: 'Augenbrauenlifting (inkl. Färben)',    duration: 45,  price: 59  },
+  { id: 'extra-browlift-lashlift',cat: 'Extras',               name: 'Augenbrauen- + Wimpernlifting',        duration: 75,  price: 89  },
+  { id: 'laser-paket-1',          cat: 'Laser – Pakete',       name: 'Paket I – Unterbeine, Unterarme, Intim & Bikini, Po, Achseln', duration: 60, price: 275 },
+  { id: 'laser-paket-2',          cat: 'Laser – Pakete',       name: 'Paket II – Beine komplett, Achseln, Intim, Bikinizone, Pofalte', duration: 90, price: 310 },
+  { id: 'laser-paket-3',          cat: 'Laser – Pakete',       name: 'Paket III – Ganzkörper',               duration: 120, price: 390 },
+  { id: 'laser-oberlippe',        cat: 'Laser – Einzelzonen',  name: 'Oberlippe',                            duration: 15,  price: 30  },
+  { id: 'laser-wangen',           cat: 'Laser – Einzelzonen',  name: 'Wangen',                               duration: 15,  price: 50  },
+  { id: 'laser-kinn',             cat: 'Laser – Einzelzonen',  name: 'Kinn',                                 duration: 15,  price: 40  },
+  { id: 'laser-oberlippe-kinn',   cat: 'Laser – Einzelzonen',  name: 'Oberlippe & Kinn',                     duration: 20,  price: 60  },
+  { id: 'laser-nacken-hals',      cat: 'Laser – Einzelzonen',  name: 'Nacken oder Hals',                     duration: 20,  price: 70  },
+  { id: 'laser-achseln',          cat: 'Laser – Einzelzonen',  name: 'Achseln',                              duration: 15,  price: 60  },
+  { id: 'laser-oberarme',         cat: 'Laser – Einzelzonen',  name: 'Oberarme',                             duration: 20,  price: 60  },
+  { id: 'laser-unterarme',        cat: 'Laser – Einzelzonen',  name: 'Unterarme',                            duration: 20,  price: 60  },
+  { id: 'laser-arme',             cat: 'Laser – Einzelzonen',  name: 'Arme (komplett)',                      duration: 30,  price: 100 },
+  { id: 'laser-brust-bauch',      cat: 'Laser – Einzelzonen',  name: 'Brust & Bauch',                        duration: 45,  price: 160 },
+  { id: 'laser-bikini',           cat: 'Laser – Einzelzonen',  name: 'Bikini',                               duration: 15,  price: 50  },
+  { id: 'laser-intim',            cat: 'Laser – Einzelzonen',  name: 'Intim',                                duration: 20,  price: 60  },
+  { id: 'laser-po',               cat: 'Laser – Einzelzonen',  name: 'Po',                                   duration: 15,  price: 50  },
+  { id: 'laser-oberschenkel',     cat: 'Laser – Einzelzonen',  name: 'Oberschenkel',                         duration: 30,  price: 100 },
+  { id: 'laser-unterschenkel',    cat: 'Laser – Einzelzonen',  name: 'Unterschenkel',                        duration: 30,  price: 100 },
+  { id: 'laser-beine',            cat: 'Laser – Einzelzonen',  name: 'Beine (komplett)',                     duration: 60,  price: 180 },
+  { id: 'laser-fuesse',           cat: 'Laser – Einzelzonen',  name: 'Füße',                                 duration: 15,  price: 40  },
+];
+
+const CATEGORY_ORDER = ['Gesichtsbehandlungen', 'Wellness', 'Permanent Make-up', 'Extras', 'Laser – Pakete', 'Laser – Einzelzonen'];
+const STAFF_COLORS = ['#C9A38C', '#B08968', '#87A878', '#9BA8B8', '#C2A878', '#A87E9D', '#7E8C7B', '#D4855C', '#6F8B9C'];
+const DEFAULT_STAFF = [
+  { id: 'staff-aria',     name: 'Aria',     color: '#C9A38C' },
+  { id: 'staff-jamielah', name: 'Jamielah', color: '#B08968' },
+];
+
+// Motivational quotes shown once per browser session after login
+const MOTIVATIONAL_QUOTES = [
+  { text: 'Eleganz ist die einzige Schönheit, die niemals verblasst.', author: 'Audrey Hepburn' },
+  { text: 'Schönheit beginnt in dem Moment, in dem du dich entscheidest, du selbst zu sein.', author: 'Coco Chanel' },
+  { text: 'Pflege deine Hände – sie sind dein Werkzeug. Pflege dein Herz – es ist deine Inspiration.', author: null },
+  { text: 'Hinter jedem Lächeln, das du heute zauberst, steht deine Kunst.', author: null },
+  { text: 'Erfolg ist die Summe kleiner Anstrengungen, Tag für Tag.', author: 'Robert Collier' },
+  { text: 'Du verkaufst keine Behandlungen – du schenkst Selbstvertrauen.', author: null },
+  { text: 'Jeder Tag ist eine neue Gelegenheit, jemandem ein Strahlen ins Gesicht zu zaubern.', author: null },
+  { text: 'Wahre Schönheit ist Selbstbewusstsein in seiner schönsten Form.', author: null },
+  { text: 'In jeder Kundin steckt ein neues Meisterwerk – und du bist die Künstlerin.', author: null },
+  { text: 'Was von Herzen kommt, geht zu Herzen.', author: 'Johann Wolfgang von Goethe' },
+  { text: 'Der erste Eindruck zählt – und du gibst Hunderte davon.', author: null },
+  { text: 'Heute ist ein guter Tag, etwas Schönes zu erschaffen.', author: null },
+  { text: 'Pflege ist die leiseste Form der Liebe.', author: null },
+  { text: 'Selbstpflege ist kein Luxus – sie ist Selbstrespekt.', author: null },
+  { text: 'Mache deine Arbeit zur Kunst und deine Kunst zum Geschenk.', author: null },
+  { text: 'Ein Lächeln ist die kürzeste Verbindung zwischen zwei Menschen.', author: 'Victor Borge' },
+  { text: 'Die Details sind nicht die Details. Sie machen das Design aus.', author: 'Charles Eames' },
+  { text: 'Schönheit ist überall. Du musst sie nur erkennen.', author: null },
+  { text: 'Heute ist der Tag, an dem du jemandem das Gefühl gibst, gesehen zu werden.', author: null },
+  { text: 'Eine wundervolle Behandlung beginnt mit einem ehrlichen Lächeln.', author: null },
+];
+
+const getRandomQuote = () => MOTIVATIONAL_QUOTES[Math.floor(Math.random() * MOTIVATIONAL_QUOTES.length)];
+
+const HOURS = Array.from({ length: 21 }, (_, i) => {
+  const h = 9 + Math.floor(i / 2);
+  const m = i % 2 === 0 ? '00' : '30';
+  return `${String(h).padStart(2, '0')}:${m}`;
+});
+
+const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+const MONTHS_DE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+
+// ============================================================
+//                        HELPERS
+// ============================================================
+const fmtDate = (d) => {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+};
+const parseDate = (s) => new Date(s + 'T00:00:00');
+const startOfWeek = (date) => {
+  const d = new Date(date);
+  const day = (d.getDay() + 6) % 7;
+  d.setDate(d.getDate() - day);
+  d.setHours(0, 0, 0, 0);
+  return d;
+};
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const fmtDateLong = (d) => `${WEEKDAYS[(d.getDay() + 6) % 7]}, ${d.getDate()}. ${MONTHS_DE[d.getMonth()]} ${d.getFullYear()}`;
+const fmtDateShort = (d) => `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
+const uid = () => Math.random().toString(36).slice(2, 11);
+const fmtPrice = (n) => `${Number(n).toFixed(2).replace('.', ',')} €`;
+const getTreatment = (id) => TREATMENTS.find(t => t.id === id);
+
+// Phone helpers for tel:/WhatsApp links
+const cleanTel = (phone) => (phone || '').replace(/[^\d+]/g, '');
+const cleanWhatsApp = (phone) => {
+  if (!phone) return '';
+  let c = phone.replace(/[^\d+]/g, '').replace(/^\+/, '');
+  // German national format starting with 0 → assume +49
+  if (c.startsWith('0')) c = '49' + c.substring(1);
+  return c;
+};
+const groupTreatments = () => {
+  const map = {};
+  TREATMENTS.forEach(t => { (map[t.cat] = map[t.cat] || []).push(t); });
+  return CATEGORY_ORDER.filter(c => map[c]).map(c => ({ cat: c, items: map[c] }));
+};
+
+// ---- Supabase data layer ----
+async function fetchAll() {
+  const [c, a, s] = await Promise.all([
+    sb.from('customers').select('*').order('created_at', { ascending: false }),
+    sb.from('appointments').select('*'),
+    sb.from('staff').select('*').order('created_at', { ascending: true })
+  ]);
+  if (c.error) throw c.error;
+  if (a.error) throw a.error;
+  if (s.error) throw s.error;
+  return {
+    customers: (c.data || []).map(fromDb),
+    appointments: (a.data || []).map(fromDb),
+    staff: (s.data || []).map(fromDb)
+  };
+}
+
+// ============================================================
+//                      MAIN COMPONENT
+// ============================================================
+function JamielahBeautyApp() {
+  // If Supabase isn't configured, show setup screen
+  if (!isConfigured) {
+    return <SetupRequired />;
+  }
+
+  const [session, setSession] = useState(null);
+  const [authChecked, setAuthChecked] = useState(false);
+  const [authError, setAuthError] = useState(null);
+
+  // Watch auth state
+  useEffect(() => {
+    sb.auth.getSession().then(({ data }) => {
+      setSession(data.session);
+      setAuthChecked(true);
+    }).catch(err => {
+      setAuthError(err.message);
+      setAuthChecked(true);
+    });
+
+    const { data: sub } = sb.auth.onAuthStateChange((_event, session) => {
+      setSession(session);
+    });
+
+    return () => sub.subscription.unsubscribe();
+  }, []);
+
+  if (!authChecked) {
+    return <FullPageLoader text="einen Moment …" />;
+  }
+
+  if (!session) {
+    return <LoginScreen onLogin={(s) => setSession(s)} />;
+  }
+
+  return <AppShell session={session} onLogout={() => sb.auth.signOut()} />;
+}
+
+// ============================================================
+//                       APP SHELL
+// ============================================================
+function AppShell({ session, onLogout }) {
+  const [loaded, setLoaded] = useState(false);
+  const [loadError, setLoadError] = useState(null);
+  const [customers, setCustomers] = useState([]);
+  const [appointments, setAppointments] = useState([]);
+  const [staff, setStaff] = useState([]);
+  const [online, setOnline] = useState(navigator.onLine);
+
+  const [location, setLocation] = useState('kaarst');
+  const [view, setView] = useState('calendar');
+  const [selectedCustomerId, setSelectedCustomerId] = useState(null);
+
+  const [appointmentModal, setAppointmentModal] = useState(null);
+  const [customerModal, setCustomerModal] = useState(null);
+  const [staffModal, setStaffModal] = useState(false);
+  const [globalSearch, setGlobalSearch] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(null);
+  const [toast, setToast] = useState(null);
+  const [pendingCustomerCallback, setPendingCustomerCallback] = useState(null);
+  const [reminderModal, setReminderModal] = useState(null);
+  const [notifPermission, setNotifPermission] = useState(getNotifPermission());
+
+  // --- Motivational quote: show once per browser session ---
+  const [quoteModal, setQuoteModal] = useState(() => {
+    try { return !sessionStorage.getItem('jamielah:quote-shown'); }
+    catch (_) { return true; }
+  });
+  const closeQuote = () => {
+    try { sessionStorage.setItem('jamielah:quote-shown', '1'); } catch (_) {}
+    setQuoteModal(false);
+  };
+
+  // --- Daily reminder check (9:00 & 18:00 — Buchhaltung) ---
+  useEffect(() => {
+    const check = () => {
+      const now = new Date();
+      const today = fmtDate(now);
+      const hour = now.getHours();
+      const minute = now.getMinutes();
+
+      [9, 18].forEach(targetHour => {
+        if (hour === targetHour && minute < 30) {
+          const key = `jamielah:reminder:${targetHour}`;
+          if (localStorage.getItem(key) !== today) {
+            localStorage.setItem(key, today);
+            setReminderModal({ hour: targetHour });
+            // Also fire a notification if granted
+            if (notifPermission === 'granted') {
+              fireNotification(
+                targetHour === 9 ? 'Guten Morgen ☀️' : 'Tagesabschluss',
+                'Erinnerung: Bitte denken Sie an die Buchhaltung.',
+                `reminder-${targetHour}-${today}`
+              );
+            }
+          }
+        }
+      });
+    };
+    check();
+    const interval = setInterval(check, 60_000);
+    return () => clearInterval(interval);
+  }, [notifPermission]);
+
+  // --- Appointment notifications (when appointment time arrives) ---
+  useEffect(() => {
+    if (notifPermission !== 'granted') return;
+
+    const check = () => {
+      const now = new Date();
+      const todayStr = fmtDate(now);
+      const nowMin = now.getHours() * 60 + now.getMinutes();
+      const fired = JSON.parse(localStorage.getItem('jamielah:notifs:fired') || '[]');
+      const firedSet = new Set(fired);
+      let changed = false;
+
+      appointments.forEach(a => {
+        if (a.status === 'completed') return;
+        if (a.date !== todayStr) return;
+
+        const [h, m] = a.time.split(':').map(Number);
+        const apptMin = h * 60 + m;
+        const diff = apptMin - nowMin;
+
+        // Notify exactly when appointment starts (0–1 minute window)
+        if (diff >= 0 && diff <= 1) {
+          const fireKey = `${a.id}:start`;
+          if (!firedSet.has(fireKey)) {
+            const customer = customers.find(c => c.id === a.customerId);
+            const treatment = getTreatment(a.treatmentId);
+            const staffMember = staff.find(s => s.id === a.staffId);
+            fireNotification(
+              'Termin beginnt jetzt',
+              `${customer?.firstName || ''} ${customer?.lastName || ''} · ${treatment?.name || 'Behandlung'}${staffMember ? ` · ${staffMember.name}` : ''}`,
+              fireKey
+            );
+            firedSet.add(fireKey);
+            changed = true;
+          }
+        }
+
+        // Pre-notification 10 minutes before
+        if (diff >= 9 && diff <= 10) {
+          const fireKey = `${a.id}:pre`;
+          if (!firedSet.has(fireKey)) {
+            const customer = customers.find(c => c.id === a.customerId);
+            const treatment = getTreatment(a.treatmentId);
+            fireNotification(
+              'Termin in 10 Minuten',
+              `${customer?.firstName || ''} ${customer?.lastName || ''} · ${treatment?.name || 'Behandlung'} um ${a.time}`,
+              fireKey
+            );
+            firedSet.add(fireKey);
+            changed = true;
+          }
+        }
+      });
+
+      if (changed) {
+        localStorage.setItem('jamielah:notifs:fired', JSON.stringify([...firedSet].slice(-200)));
+      }
+    };
+
+    check();
+    const interval = setInterval(check, 30_000);
+    return () => clearInterval(interval);
+  }, [appointments, customers, staff, notifPermission]);
+
+  // --- Watch external permission changes (browser settings) ---
+  useEffect(() => {
+    if (!notifSupported) return;
+    const interval = setInterval(() => {
+      const current = getNotifPermission();
+      if (current !== notifPermission) setNotifPermission(current);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [notifPermission]);
+
+  const requestNotifPermission = async () => {
+    if (!notifSupported) {
+      showToast('Benachrichtigungen werden von diesem Browser nicht unterstützt');
+      return;
+    }
+    const result = await Notification.requestPermission();
+    setNotifPermission(result);
+    if (result === 'granted') {
+      showToast('Benachrichtigungen aktiviert');
+      fireNotification('Jamielah Beauty', 'Benachrichtigungen sind nun aktiv ✨', 'welcome');
+    } else {
+      showToast('Benachrichtigungen wurden nicht erlaubt');
+    }
+  };
+
+  // --- Online/offline indicator ---
+  useEffect(() => {
+    const onOnline = () => setOnline(true);
+    const onOffline = () => setOnline(false);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, []);
+
+  const showToast = (msg, type = 'success') => {
+    setToast({ msg, type, id: Date.now() });
+    setTimeout(() => setToast(null), 2800);
+  };
+
+  // --- Initial load ---
+  useEffect(() => {
+    let cancelled = false;
+    fetchAll()
+      .then(data => {
+        if (cancelled) return;
+        setCustomers(data.customers);
+        setAppointments(data.appointments);
+        setStaff(data.staff.length ? data.staff : DEFAULT_STAFF);
+        setLoaded(true);
+      })
+      .catch(err => {
+        if (cancelled) return;
+        setLoadError(err.message || 'Datenbankzugriff fehlgeschlagen');
+        setLoaded(true);
+      });
+    return () => { cancelled = true; };
+  }, []);
+
+  // --- Realtime subscriptions ---
+  useEffect(() => {
+    if (!loaded) return;
+
+    const handleChange = (table, payload) => {
+      const newRow = payload.new ? fromDb(payload.new) : null;
+      const oldRow = payload.old ? fromDb(payload.old) : null;
+      const setter = { customers: setCustomers, appointments: setAppointments, staff: setStaff }[table];
+      if (!setter) return;
+
+      if (payload.eventType === 'INSERT' && newRow) {
+        setter(prev => prev.find(x => x.id === newRow.id) ? prev : [newRow, ...prev]);
+      } else if (payload.eventType === 'UPDATE' && newRow) {
+        setter(prev => prev.map(x => x.id === newRow.id ? { ...x, ...newRow } : x));
+      } else if (payload.eventType === 'DELETE' && oldRow) {
+        setter(prev => prev.filter(x => x.id !== oldRow.id));
+      }
+    };
+
+    const channel = sb.channel('jb-realtime')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'customers' },    p => handleChange('customers', p))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'appointments' }, p => handleChange('appointments', p))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'staff' },        p => handleChange('staff', p))
+      .subscribe();
+
+    return () => { sb.removeChannel(channel); };
+  }, [loaded]);
+
+  // --- Keyboard shortcut ---
+  useEffect(() => {
+    const handler = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setGlobalSearch(true);
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, []);
+
+  // --- Mutations (Supabase + optimistic local update) ---
+  const saveCustomer = async (data) => {
+    if (data.id) {
+      // Update
+      const updated = { ...data };
+      setCustomers(cs => cs.map(c => c.id === data.id ? { ...c, ...updated } : c));
+      const { error } = await sb.from('customers').update(toDb(updated)).eq('id', data.id);
+      if (error) { showToast('Fehler beim Speichern: ' + error.message); return; }
+      showToast('Kundendaten aktualisiert');
+      setCustomerModal(null);
+    } else {
+      // Insert
+      const newC = { ...data, id: uid(), createdAt: new Date().toISOString() };
+      setCustomers(cs => [newC, ...cs]);
+      const { error } = await sb.from('customers').insert(toDb(newC));
+      if (error) {
+        setCustomers(cs => cs.filter(c => c.id !== newC.id));
+        showToast('Fehler beim Speichern: ' + error.message);
+        return;
+      }
+      showToast('Neue Kundin angelegt');
+      setCustomerModal(null);
+      if (pendingCustomerCallback) {
+        pendingCustomerCallback(newC.id);
+        setPendingCustomerCallback(null);
+      }
+    }
+  };
+
+  const deleteCustomer = async (id) => {
+    const prevCust = customers, prevAppt = appointments;
+    setCustomers(cs => cs.filter(c => c.id !== id));
+    setAppointments(as => as.filter(a => a.customerId !== id));
+    if (selectedCustomerId === id) { setSelectedCustomerId(null); setView('customers'); }
+    const { error } = await sb.from('customers').delete().eq('id', id);
+    if (error) {
+      setCustomers(prevCust); setAppointments(prevAppt);
+      showToast('Fehler beim Löschen: ' + error.message);
+      return;
+    }
+    showToast('Kundin gelöscht');
+  };
+
+  const saveAppointment = async (data) => {
+    if (data.id) {
+      setAppointments(as => as.map(a => a.id === data.id ? { ...a, ...data } : a));
+      const { error } = await sb.from('appointments').update(toDb(data)).eq('id', data.id);
+      if (error) { showToast('Fehler beim Speichern: ' + error.message); return; }
+      showToast('Termin aktualisiert');
+    } else {
+      const newA = { ...data, id: uid(), status: 'scheduled', createdAt: new Date().toISOString() };
+      setAppointments(as => [newA, ...as]);
+      const { error } = await sb.from('appointments').insert(toDb(newA));
+      if (error) {
+        setAppointments(as => as.filter(a => a.id !== newA.id));
+        showToast('Fehler beim Speichern: ' + error.message);
+        return;
+      }
+      showToast('Termin gespeichert');
+    }
+    setAppointmentModal(null);
+  };
+
+  const deleteAppointment = async (id) => {
+    const prev = appointments;
+    setAppointments(as => as.filter(a => a.id !== id));
+    const { error } = await sb.from('appointments').delete().eq('id', id);
+    if (error) { setAppointments(prev); showToast('Fehler beim Löschen: ' + error.message); return; }
+    showToast('Termin gelöscht');
+  };
+
+  const completeAppointment = async (id) => {
+    setAppointments(as => as.map(a => a.id === id ? { ...a, status: 'completed' } : a));
+    const { error } = await sb.from('appointments').update({ status: 'completed' }).eq('id', id);
+    if (error) { showToast('Fehler beim Speichern: ' + error.message); return; }
+    showToast('Behandlung als durchgeführt markiert');
+  };
+
+  const addStaff = async (name) => {
+    const trimmed = name.trim();
+    if (!trimmed) return null;
+    const usedColors = staff.map(s => s.color);
+    const color = STAFF_COLORS.find(c => !usedColors.includes(c)) || STAFF_COLORS[staff.length % STAFF_COLORS.length];
+    const newS = { id: 'staff-' + uid(), name: trimmed, color, createdAt: new Date().toISOString() };
+    setStaff(s => [...s, newS]);
+    const { error } = await sb.from('staff').insert(toDb(newS));
+    if (error) {
+      setStaff(s => s.filter(x => x.id !== newS.id));
+      showToast('Fehler: ' + error.message);
+      return null;
+    }
+    showToast(`${trimmed} zum Team hinzugefügt`);
+    return newS;
+  };
+
+  const updateStaff = async (id, patch) => {
+    setStaff(s => s.map(x => x.id === id ? { ...x, ...patch } : x));
+    const { error } = await sb.from('staff').update(toDb(patch)).eq('id', id);
+    if (error) showToast('Fehler beim Speichern: ' + error.message);
+  };
+
+  const deleteStaff = async (id) => {
+    if (staff.length <= 1) { showToast('Mindestens eine Person muss im Team bleiben'); return; }
+    const prev = staff;
+    setStaff(s => s.filter(x => x.id !== id));
+    setAppointments(as => as.map(a => a.staffId === id ? { ...a, staffId: null } : a));
+    const { error } = await sb.from('staff').delete().eq('id', id);
+    if (error) { setStaff(prev); showToast('Fehler: ' + error.message); return; }
+    showToast('Mitarbeiter:in entfernt');
+  };
+
+  if (!loaded) return <FullPageLoader text="Daten werden geladen …" />;
+
+  if (loadError) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-6" style={{ background: 'var(--jb-bg)' }}>
+        <div className="jb-card jb-shadow-lg p-8 text-center" style={{ maxWidth: 480 }}>
+          <AlertCircle size={32} className="mx-auto mb-3" style={{ color: 'var(--jb-error)' }} />
+          <h2 className="jb-display text-2xl mb-2" style={{ fontWeight: 500 }}>Verbindungsfehler</h2>
+          <p className="text-sm mb-4" style={{ color: 'var(--jb-text-soft)' }}>{loadError}</p>
+          <p className="text-xs mb-5 jb-italic" style={{ color: 'var(--jb-muted)' }}>
+            Bitte prüfen Sie Ihre Internetverbindung und die Supabase-Konfiguration in der HTML-Datei.
+          </p>
+          <button onClick={() => window.location.reload()} className="jb-btn-primary">Erneut versuchen</button>
+        </div>
+      </div>
+    );
+  }
+
+  const selectedCustomer = customers.find(c => c.id === selectedCustomerId);
+
+  return (
+    <div className="min-h-screen">
+      <Header
+        location={location} setLocation={setLocation}
+        view={view}
+        setView={(v) => { setView(v); if (v !== 'customer-detail') setSelectedCustomerId(null); }}
+        onOpenStaff={() => setStaffModal(true)}
+        onOpenSearch={() => setGlobalSearch(true)}
+        onLogout={onLogout}
+        userEmail={session?.user?.email}
+        online={online}
+      />
+
+      <main className="max-w-7xl mx-auto px-6 py-8">
+        {view === 'calendar' && (
+          <CalendarView
+            location={location} customers={customers} staff={staff}
+            appointments={appointments.filter(a => a.location === location)}
+            onSlotClick={(date, time) => setAppointmentModal({ date, time, location })}
+            onAppointmentClick={(appt) => setAppointmentModal(appt)}
+          />
+        )}
+
+        {view === 'customers' && (
+          <CustomersView
+            customers={customers} appointments={appointments} staff={staff}
+            onNew={(prefilledName) => setCustomerModal(prefilledName ? { prefillName: prefilledName } : 'new')}
+            onSelect={(id) => { setSelectedCustomerId(id); setView('customer-detail'); }}
+          />
+        )}
+
+        {view === 'customer-detail' && selectedCustomer && (
+          <CustomerDetailView
+            customer={selectedCustomer}
+            appointments={appointments.filter(a => a.customerId === selectedCustomer.id)}
+            staff={staff}
+            onBack={() => { setView('customers'); setSelectedCustomerId(null); }}
+            onEdit={() => setCustomerModal(selectedCustomer)}
+            onDelete={() => setConfirmDelete({ type: 'customer', id: selectedCustomer.id, name: `${selectedCustomer.firstName} ${selectedCustomer.lastName}` })}
+            onNewAppointment={() => setAppointmentModal({ customerId: selectedCustomer.id, location })}
+            onAppointmentClick={(a) => setAppointmentModal(a)}
+            onComplete={completeAppointment}
+          />
+        )}
+      </main>
+
+      {appointmentModal && (
+        <AppointmentModal
+          data={appointmentModal} customers={customers} appointments={appointments} staff={staff}
+          defaultLocation={location}
+          onSave={saveAppointment}
+          onClose={() => setAppointmentModal(null)}
+          onDelete={(id) => { deleteAppointment(id); setAppointmentModal(null); }}
+          onRequestNewCustomer={(query) => {
+            setPendingCustomerCallback(() => (newId) => {
+              setAppointmentModal(prev => prev ? { ...prev, customerId: newId } : prev);
+            });
+            setCustomerModal({ prefillName: query });
+          }}
+          onAddStaff={addStaff}
+        />
+      )}
+
+      {customerModal && (
+        <CustomerModal
+          data={customerModal === 'new' ? null : customerModal}
+          onSave={saveCustomer}
+          onClose={() => { setCustomerModal(null); setPendingCustomerCallback(null); }}
+        />
+      )}
+
+      {staffModal && (
+        <StaffManagementModal
+          staff={staff} onAdd={addStaff} onUpdate={updateStaff} onDelete={deleteStaff}
+          notifPermission={notifPermission}
+          onRequestNotif={requestNotifPermission}
+          onClose={() => setStaffModal(false)}
+        />
+      )}
+
+      {reminderModal && (
+        <DailyReminderModal
+          hour={reminderModal.hour}
+          onClose={() => setReminderModal(null)}
+        />
+      )}
+
+      {quoteModal && <LoginQuoteModal onClose={closeQuote} />}
+
+      {globalSearch && (
+        <GlobalSearchModal
+          customers={customers}
+          appointments={appointments}
+          onSelect={(id) => {
+            setSelectedCustomerId(id);
+            setView('customer-detail');
+            setGlobalSearch(false);
+          }}
+          onCreateNew={(query) => {
+            setGlobalSearch(false);
+            setCustomerModal({ prefillName: query });
+          }}
+          onClose={() => setGlobalSearch(false)}
+        />
+      )}
+
+      {confirmDelete && (
+        <ConfirmDialog
+          title={confirmDelete.type === 'customer' ? 'Kundin löschen?' : 'Löschen bestätigen?'}
+          message={confirmDelete.type === 'customer'
+            ? `Möchten Sie ${confirmDelete.name} und alle zugehörigen Termine wirklich löschen? Dies kann nicht rückgängig gemacht werden.`
+            : 'Diese Aktion kann nicht rückgängig gemacht werden.'}
+          onConfirm={() => {
+            if (confirmDelete.type === 'customer') deleteCustomer(confirmDelete.id);
+            setConfirmDelete(null);
+          }}
+          onCancel={() => setConfirmDelete(null)}
+        />
+      )}
+
+      {toast && <Toast {...toast} />}
+    </div>
+  );
+}
+
+// ============================================================
+//                  SETUP & LOGIN SCREENS
+// ============================================================
+function FullPageLoader({ text }) {
+  return (
+    <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--jb-bg)' }}>
+      <div className="text-center">
+        <Sparkles className="mx-auto mb-3" style={{ color: 'var(--jb-accent)', animation: 'jbFade 1.5s ease-in-out infinite alternate' }} size={36} />
+        <p style={{ color: 'var(--jb-muted)', fontFamily: 'Cormorant Garamond, serif', fontStyle: 'italic', fontSize: 22 }}>{text}</p>
+      </div>
+    </div>
+  );
+}
+
+function SetupRequired() {
+  return (
+    <div className="min-h-screen flex items-center justify-center p-6" style={{ background: 'var(--jb-bg)' }}>
+      <div className="jb-card jb-shadow-lg p-8" style={{ maxWidth: 560 }}>
+        <div className="flex items-center gap-3 mb-4">
+          <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: 'var(--jb-text)' }}>
+            <Sparkles size={18} style={{ color: 'var(--jb-accent-soft)' }} />
+          </div>
+          <div>
+            <h1 className="jb-display text-2xl leading-none" style={{ fontWeight: 500 }}>
+              Jamielah <span className="jb-italic" style={{ color: 'var(--jb-accent)' }}>Beauty</span>
+            </h1>
+            <p className="text-xs mt-0.5 tracking-wide" style={{ color: 'var(--jb-muted)' }}>Erste Einrichtung</p>
+          </div>
+        </div>
+
+        <h2 className="jb-display text-3xl mb-2" style={{ fontWeight: 500 }}>Datenbank verbinden</h2>
+        <p className="text-sm mb-5" style={{ color: 'var(--jb-text-soft)', lineHeight: 1.6 }}>
+          Damit Ihre Daten auf allen Geräten verfügbar sind, müssen Sie zuerst eine kostenlose Supabase-Datenbank
+          einrichten und in dieser HTML-Datei eintragen.
+        </p>
+
+        <div className="jb-card p-4 mb-5" style={{ background: 'var(--jb-bg-alt)' }}>
+          <p className="text-xs uppercase tracking-widest mb-3" style={{ color: 'var(--jb-muted)', letterSpacing: '0.18em' }}>
+            Was Sie tun müssen
+          </p>
+          <ol className="text-sm space-y-2" style={{ color: 'var(--jb-text-soft)', paddingLeft: 18 }}>
+            <li>Datei <code style={{ background: 'var(--jb-surface)', padding: '1px 6px', borderRadius: 3, fontSize: 12 }}>Supabase-Einrichtung.md</code> öffnen und Schritte 1–5 ausführen</li>
+            <li>Diese HTML-Datei in einem Texteditor öffnen</li>
+            <li>Oben im <code style={{ background: 'var(--jb-surface)', padding: '1px 6px', borderRadius: 3, fontSize: 12 }}>&lt;script&gt;</code>-Block die Werte <code style={{ background: 'var(--jb-surface)', padding: '1px 6px', borderRadius: 3, fontSize: 12 }}>SUPABASE_URL</code> und <code style={{ background: 'var(--jb-surface)', padding: '1px 6px', borderRadius: 3, fontSize: 12 }}>SUPABASE_ANON_KEY</code> eintragen</li>
+            <li>Datei speichern und Seite neu laden</li>
+          </ol>
+        </div>
+
+        <p className="text-xs jb-italic" style={{ color: 'var(--jb-muted)' }}>
+          Die Einrichtung dauert etwa 15 Minuten und kostet nichts. Bei Fragen siehe Setup-Anleitung.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function LoginScreen({ onLogin }) {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError(''); setLoading(true);
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    setLoading(false);
+    if (error) {
+      setError(error.message === 'Invalid login credentials'
+        ? 'E-Mail oder Passwort falsch'
+        : error.message);
+      return;
+    }
+    // Clear flag so motivational quote appears in the new session
+    try { sessionStorage.removeItem('jamielah:quote-shown'); } catch (_) {}
+    onLogin(data.session);
+  };
+
+  return (
+    <div className="min-h-screen flex items-center justify-center p-6" style={{ background: 'var(--jb-bg)' }}>
+      <div className="jb-card jb-shadow-lg" style={{ maxWidth: 420, width: '100%', padding: 40 }}>
+        <div className="text-center mb-7">
+          <div className="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-4" style={{ background: 'var(--jb-text)' }}>
+            <Sparkles size={22} style={{ color: 'var(--jb-accent-soft)' }} />
+          </div>
+          <h1 className="jb-display text-3xl leading-none mb-1" style={{ fontWeight: 500 }}>
+            Jamielah <span className="jb-italic" style={{ color: 'var(--jb-accent)' }}>Beauty</span>
+          </h1>
+          <p className="jb-italic text-base mt-2" style={{ color: 'var(--jb-text-soft)' }}>
+            Willkommen zurück
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <Field label="E-Mail">
+            <input type="email" required autoFocus className="jb-input"
+              value={email} onChange={e => setEmail(e.target.value)}
+              placeholder="studio@jamielah-beauty.de" />
+          </Field>
+
+          <Field label="Passwort">
+            <input type="password" required className="jb-input"
+              value={password} onChange={e => setPassword(e.target.value)}
+              placeholder="••••••••" />
+          </Field>
+
+          {error && (
+            <div className="p-3 rounded text-sm flex items-center gap-2" style={{ background: 'rgba(184,87,76,0.08)', color: 'var(--jb-error)' }}>
+              <AlertCircle size={14} /> {error}
+            </div>
+          )}
+
+          <button type="submit" className="jb-btn-primary"
+            disabled={loading || !email || !password}
+            style={{ width: '100%', justifyContent: 'center', padding: '12px 20px' }}>
+            <Lock size={16} /> {loading ? 'Einen Moment …' : 'Anmelden'}
+          </button>
+        </form>
+
+        <p className="text-xs text-center mt-6 jb-italic" style={{ color: 'var(--jb-muted)' }}>
+          Studio-Zugangsdaten erhalten Sie von der Studioleitung.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+//                          HEADER
+// ============================================================
+function Header({ location, setLocation, view, setView, onOpenStaff, onOpenSearch, onLogout, userEmail, online }) {
+  return (
+    <header className="border-b" style={{ borderColor: 'var(--jb-border-soft)', background: 'var(--jb-bg-alt)' }}>
+      <div className="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between flex-wrap gap-4">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-full flex items-center justify-center" style={{ background: 'var(--jb-text)' }}>
+            <Sparkles size={18} style={{ color: 'var(--jb-accent-soft)' }} />
+          </div>
+          <div>
+            <h1 className="jb-display text-2xl leading-none" style={{ fontWeight: 500 }}>
+              Jamielah <span className="jb-italic" style={{ color: 'var(--jb-accent)' }}>Beauty</span>
+            </h1>
+            <p className="text-xs mt-0.5 tracking-wide flex items-center gap-1.5 jb-header-tagline" style={{ color: online ? 'var(--jb-muted)' : 'var(--jb-error)' }}>
+              {online ? (
+                <React.Fragment><Wifi size={10} /> Studioverwaltung · synchronisiert</React.Fragment>
+              ) : (
+                <React.Fragment><WifiOff size={10} /> Offline – Änderungen vorübergehend nicht möglich</React.Fragment>
+              )}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-1 p-1 rounded-full" style={{ background: 'var(--jb-surface)', border: '1px solid var(--jb-border)' }}>
+          <MapPin size={14} className="ml-2" style={{ color: 'var(--jb-muted)' }} />
+          {LOCATIONS.map(l => (
+            <button key={l.id} onClick={() => setLocation(l.id)} className={`jb-loc-pill ${location === l.id ? 'jb-loc-active' : 'jb-loc-inactive'}`}>
+              {l.name}
+            </button>
+          ))}
+        </div>
+
+        <nav className="flex items-center gap-1">
+          <button onClick={onOpenSearch} className="jb-btn-ghost"
+            style={{ padding: '8px 14px', fontSize: 13 }}
+            title="Kundin suchen (Strg+K)">
+            <Search size={15} /> <span className="jb-search-label">Kundin suchen</span>
+          </button>
+          <button onClick={() => setView('calendar')} className={`jb-tab ${view === 'calendar' ? 'jb-tab-active' : ''}`}>
+            <CalendarIcon size={16} /> <span className="jb-tab-label">Kalender</span>
+          </button>
+          <button onClick={() => setView('customers')} className={`jb-tab ${(view === 'customers' || view === 'customer-detail') ? 'jb-tab-active' : ''}`}>
+            <Users size={16} /> <span className="jb-tab-label">Kundenkartei</span>
+          </button>
+          <button onClick={onOpenStaff} className="jb-tab" title="Team verwalten">
+            <Settings size={16} />
+          </button>
+          <button onClick={onLogout} className="jb-tab" title={`Abmelden (${userEmail || ''})`}>
+            <LogOut size={16} />
+          </button>
+        </nav>
+      </div>
+    </header>
+  );
+}
+
+// ============================================================
+//                       CALENDAR VIEW
+// ============================================================
+function CalendarView({ location, customers, staff, appointments, onSlotClick, onAppointmentClick }) {
+  const [weekStart, setWeekStart] = useState(() => startOfWeek(new Date()));
+  const [staffFilter, setStaffFilter] = useState('all');
+  const days = useMemo(() => Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)), [weekStart]);
+  const locName = LOCATIONS.find(l => l.id === location)?.name;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+
+  const filteredAppts = useMemo(
+    () => staffFilter === 'all' ? appointments : appointments.filter(a => a.staffId === staffFilter),
+    [appointments, staffFilter]
+  );
+
+  const apptByCell = useMemo(() => {
+    const map = {};
+    filteredAppts.forEach(a => { map[`${a.date}_${a.time}`] = a; });
+    return map;
+  }, [filteredAppts]);
+
+  const weeklyCount = filteredAppts.filter(a => {
+    const d = parseDate(a.date);
+    return d >= weekStart && d < addDays(weekStart, 7);
+  }).length;
+
+  const staffById = (id) => staff.find(s => s.id === id);
+
+  return (
+    <div className="jb-fade-in">
+      <div className="flex items-end justify-between mb-6 flex-wrap gap-4">
+        <div>
+          <p className="text-xs uppercase tracking-widest mb-1" style={{ color: 'var(--jb-muted)', letterSpacing: '0.18em' }}>Standort {locName}</p>
+          <h2 className="jb-display text-4xl" style={{ fontWeight: 500 }}>Kalenderwoche</h2>
+          <p className="jb-italic text-lg mt-1" style={{ color: 'var(--jb-text-soft)' }}>
+            {weeklyCount === 0 ? 'noch keine Termine' : `${weeklyCount} ${weeklyCount === 1 ? 'Termin' : 'Termine'} diese Woche`}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex items-center gap-1 p-1 rounded-full" style={{ background: 'var(--jb-surface)', border: '1px solid var(--jb-border)' }}>
+            <button onClick={() => setStaffFilter('all')} className={`jb-loc-pill ${staffFilter === 'all' ? 'jb-loc-active' : 'jb-loc-inactive'}`}>
+              Alle
+            </button>
+            {staff.map(s => (
+              <button key={s.id} onClick={() => setStaffFilter(s.id)}
+                className={`jb-loc-pill flex items-center gap-1.5 ${staffFilter === s.id ? 'jb-loc-active' : 'jb-loc-inactive'}`}>
+                <span style={{ width: 8, height: 8, borderRadius: '50%', background: s.color, display: 'inline-block' }}></span>
+                {s.name}
+              </button>
+            ))}
+          </div>
+
+          <button onClick={() => setWeekStart(startOfWeek(new Date()))} className="jb-btn-ghost">Heute</button>
+          <div className="flex items-center" style={{ background: 'var(--jb-surface)', border: '1px solid var(--jb-border)', borderRadius: 6 }}>
+            <button onClick={() => setWeekStart(addDays(weekStart, -7))} className="p-2" style={{ color: 'var(--jb-text-soft)', background: 'transparent', border: 'none', cursor: 'pointer' }}>
+              <ChevronLeft size={18} />
+            </button>
+            <div className="px-3 text-sm font-medium" style={{ minWidth: 180, textAlign: 'center' }}>
+              {weekStart.getDate()}. {MONTHS_DE[weekStart.getMonth()].slice(0, 3)} – {addDays(weekStart, 6).getDate()}. {MONTHS_DE[addDays(weekStart, 6).getMonth()].slice(0, 3)} {addDays(weekStart, 6).getFullYear()}
+            </div>
+            <button onClick={() => setWeekStart(addDays(weekStart, 7))} className="p-2" style={{ color: 'var(--jb-text-soft)', background: 'transparent', border: 'none', cursor: 'pointer' }}>
+              <ChevronRight size={18} />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="jb-card jb-shadow overflow-hidden">
+        <div className="overflow-x-auto jb-no-scrollbar">
+          <div style={{ minWidth: 880 }}>
+            <div className="grid" style={{ gridTemplateColumns: '60px repeat(7, 1fr)', borderBottom: '1px solid var(--jb-border-soft)' }}>
+              <div></div>
+              {days.map((d, i) => {
+                const isToday = d.getTime() === today.getTime();
+                return (
+                  <div key={i} className="p-3 text-center" style={{ borderLeft: '1px solid var(--jb-border-soft)' }}>
+                    <div className="text-xs uppercase tracking-wider" style={{ color: 'var(--jb-muted)', letterSpacing: '0.15em' }}>{WEEKDAYS[i]}</div>
+                    <div className="jb-display text-2xl mt-1 inline-flex items-center justify-center" style={{
+                      fontWeight: 500, width: 36, height: 36, borderRadius: '50%',
+                      background: isToday ? 'var(--jb-accent)' : 'transparent',
+                      color: isToday ? 'var(--jb-bg-alt)' : 'var(--jb-text)'
+                    }}>{d.getDate()}</div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {HOURS.map((h, hourIdx) => (
+              <div key={h} className="grid" style={{ gridTemplateColumns: '60px repeat(7, 1fr)', borderBottom: hourIdx < HOURS.length - 1 ? '1px solid var(--jb-border-soft)' : 'none', minHeight: 44 }}>
+                <div className="text-xs px-2 py-1.5 flex items-start" style={{ color: 'var(--jb-muted)' }}>
+                  {h.endsWith(':00') ? h : ''}
+                </div>
+                {days.map((d, dayIdx) => {
+                  const dateKey = fmtDate(d);
+                  const appt = apptByCell[`${dateKey}_${h}`];
+                  const treatment = appt && getTreatment(appt.treatmentId);
+                  const customer = appt && customers.find(c => c.id === appt.customerId);
+                  const apptStaff = appt && staffById(appt.staffId);
+                  const accentColor = apptStaff?.color || 'var(--jb-accent)';
+
+                  return (
+                    <div
+                      key={dayIdx}
+                      onClick={() => !appt && onSlotClick(dateKey, h)}
+                      className="relative cursor-pointer transition-colors"
+                      style={{ borderLeft: '1px solid var(--jb-border-soft)' }}
+                      onMouseEnter={(e) => { if (!appt) e.currentTarget.style.background = 'var(--jb-bg-alt)'; }}
+                      onMouseLeave={(e) => { if (!appt) e.currentTarget.style.background = 'transparent'; }}
+                    >
+                      {appt && (
+                        <button
+                          onClick={(e) => { e.stopPropagation(); onAppointmentClick(appt); }}
+                          className="absolute inset-0.5 text-left p-1.5 rounded transition-transform"
+                          style={{
+                            background: appt.status === 'completed' ? 'var(--jb-bg-alt)' : `${accentColor}40`,
+                            borderLeft: `4px solid ${appt.status === 'completed' ? 'var(--jb-sage)' : accentColor}`,
+                            color: 'var(--jb-text)', overflow: 'hidden',
+                            border: 'none', cursor: 'pointer',
+                            borderLeftWidth: 4, borderLeftStyle: 'solid',
+                            borderLeftColor: appt.status === 'completed' ? 'var(--jb-sage)' : accentColor,
+                            boxShadow: appt.status !== 'completed' ? `inset 0 0 0 1px ${accentColor}33` : 'none'
+                          }}
+                        >
+                          <div className="text-xs font-medium truncate flex items-center gap-1">
+                            {customer ? `${customer.firstName} ${customer.lastName.charAt(0)}.` : 'Termin'}
+                          </div>
+                          <div className="text-xs truncate" style={{ color: 'var(--jb-text-soft)' }}>
+                            {treatment?.name}
+                          </div>
+                          {apptStaff && (
+                            <div className="text-xs truncate flex items-center gap-1 mt-0.5" style={{ color: apptStaff.color, fontWeight: 500 }}>
+                              <span style={{ width: 6, height: 6, borderRadius: '50%', background: apptStaff.color, display: 'inline-block' }}></span>
+                              {apptStaff.name}
+                            </div>
+                          )}
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-6 mt-4 text-xs flex-wrap" style={{ color: 'var(--jb-muted)' }}>
+        <span className="jb-italic">Termine in der Farbe der jeweiligen Mitarbeiter:in:</span>
+        {staff.map(s => (
+          <div key={s.id} className="flex items-center gap-2">
+            <span style={{ width: 14, height: 10, background: `${s.color}40`, borderLeft: `4px solid ${s.color}`, display: 'inline-block' }}></span>
+            <span>{s.name}</span>
+          </div>
+        ))}
+        <div className="flex items-center gap-2">
+          <span style={{ width: 14, height: 10, background: 'var(--jb-bg-alt)', borderLeft: '4px solid var(--jb-sage)', display: 'inline-block' }}></span>
+          Durchgeführt
+        </div>
+        <div className="ml-auto jb-italic" style={{ color: 'var(--jb-muted)' }}>
+          Klick auf ein freies Feld um einen neuen Termin zu erstellen
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+//                      CUSTOMERS VIEW
+// ============================================================
+function CustomersView({ customers, appointments, staff, onNew, onSelect }) {
+  const [search, setSearch] = useState('');
+
+  const filtered = customers.filter(c => {
+    const q = search.trim().toLowerCase();
+    if (!q) return true;
+    return `${c.firstName} ${c.lastName}`.toLowerCase().includes(q) ||
+      (c.email && c.email.toLowerCase().includes(q)) || (c.phone && c.phone.includes(q));
+  });
+
+  const apptCount = (id) => appointments.filter(a => a.customerId === id).length;
+  const lastVisit = (id) => {
+    const past = appointments.filter(a => a.customerId === id && a.status === 'completed').sort((a, b) => b.date.localeCompare(a.date));
+    return past[0];
+  };
+
+  return (
+    <div className="jb-fade-in">
+      <div className="flex items-end justify-between mb-6 flex-wrap gap-4">
+        <div>
+          <p className="text-xs uppercase tracking-widest mb-1" style={{ color: 'var(--jb-muted)', letterSpacing: '0.18em' }}>Übersicht</p>
+          <h2 className="jb-display text-4xl" style={{ fontWeight: 500 }}>Kundenkartei</h2>
+          <p className="jb-italic text-lg mt-1" style={{ color: 'var(--jb-text-soft)' }}>
+            {customers.length} {customers.length === 1 ? 'Kundin' : 'Kundinnen'} insgesamt
+          </p>
+        </div>
+        <div className="flex items-center gap-3 flex-wrap">
+          <div className="relative">
+            <Search size={16} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--jb-muted)' }} />
+            <input
+              type="text" placeholder="Name, Telefon oder E-Mail …"
+              value={search} onChange={e => setSearch(e.target.value)}
+              className="jb-input" style={{ paddingLeft: 36, width: 280 }}
+            />
+            {search && (
+              <button onClick={() => setSearch('')} style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', padding: 4, borderRadius: '50%', background: 'transparent', border: 'none', cursor: 'pointer' }}>
+                <X size={14} style={{ color: 'var(--jb-muted)' }} />
+              </button>
+            )}
+          </div>
+          <button onClick={() => onNew()} className="jb-btn-primary">
+            <Plus size={16} /> Neue Kundin
+          </button>
+        </div>
+      </div>
+
+      {filtered.length === 0 && search.trim() && (
+        <div className="jb-card jb-shadow p-8 text-center" style={{ background: 'var(--jb-bg-alt)', borderStyle: 'dashed' }}>
+          <UserPlus size={28} className="mx-auto mb-3" style={{ color: 'var(--jb-accent)' }} />
+          <p className="jb-display text-2xl mb-1" style={{ fontWeight: 500 }}>Keine Kundin gefunden</p>
+          <p className="text-sm mb-5" style={{ color: 'var(--jb-muted)' }}>
+            „{search}" ist noch nicht in der Kartei
+          </p>
+          <button onClick={() => onNew(search)} className="jb-btn-primary">
+            <Plus size={16} /> „{search}" als neue Kundin anlegen
+          </button>
+        </div>
+      )}
+
+      {filtered.length === 0 && !search.trim() && customers.length === 0 && (
+        <div className="jb-card p-12 text-center">
+          <Users size={32} className="mx-auto mb-3" style={{ color: 'var(--jb-muted)' }} />
+          <p className="jb-display text-2xl" style={{ fontWeight: 500 }}>Noch keine Kundinnen</p>
+          <p className="text-sm mt-2 mb-5" style={{ color: 'var(--jb-muted)' }}>
+            Beginnen Sie damit, Ihre erste Kundin anzulegen
+          </p>
+          <button onClick={() => onNew()} className="jb-btn-primary">
+            <Plus size={16} /> Erste Kundin anlegen
+          </button>
+        </div>
+      )}
+
+      {filtered.length > 0 && (
+        <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))' }}>
+          {filtered.map(c => {
+            const last = lastVisit(c.id);
+            const lastTreatment = last && getTreatment(last.treatmentId);
+            return (
+              <button
+                key={c.id} onClick={() => onSelect(c.id)}
+                className="jb-card p-5 text-left transition-all jb-shadow"
+                style={{ transition: 'all 0.2s', border: '1px solid var(--jb-border-soft)', cursor: 'pointer', fontFamily: 'inherit' }}
+                onMouseEnter={(e) => e.currentTarget.style.borderColor = 'var(--jb-accent)'}
+                onMouseLeave={(e) => e.currentTarget.style.borderColor = 'var(--jb-border-soft)'}
+              >
+                <div className="flex items-start gap-3 mb-4">
+                  <div className="w-12 h-12 rounded-full flex items-center justify-center jb-display text-lg flex-shrink-0"
+                    style={{ background: 'var(--jb-accent-soft)', color: 'var(--jb-accent-deep)', fontWeight: 600 }}>
+                    {c.firstName.charAt(0)}{c.lastName.charAt(0)}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="jb-display text-xl truncate" style={{ fontWeight: 500 }}>
+                      {c.firstName} {c.lastName}
+                    </h3>
+                    <p className="text-xs truncate" style={{ color: 'var(--jb-muted)' }}>{c.email || 'keine E-Mail'}</p>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5 text-xs" style={{ color: 'var(--jb-text-soft)' }}>
+                  <div className="flex items-center gap-2">
+                    <Phone size={12} style={{ color: 'var(--jb-muted)' }} />
+                    <span>{c.phone || '—'}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Clock size={12} style={{ color: 'var(--jb-muted)' }} />
+                    <span className="truncate">
+                      {last ? `Zuletzt: ${fmtDateShort(parseDate(last.date))} · ${lastTreatment?.name}` : 'Noch keine Behandlung'}
+                    </span>
+                  </div>
+                </div>
+
+                {c.notes && (
+                  <div className="mt-3 p-2 rounded text-xs jb-italic flex items-start gap-2" style={{ background: 'var(--jb-rose-soft)', color: 'var(--jb-accent-deep)' }}>
+                    <AlertCircle size={12} style={{ flexShrink: 0, marginTop: 2 }} />
+                    <span className="line-clamp-2">{c.notes}</span>
+                  </div>
+                )}
+
+                <div className="jb-hairline my-4"></div>
+
+                <div className="flex items-center justify-between">
+                  <span className="text-xs" style={{ color: 'var(--jb-muted)' }}>
+                    {apptCount(c.id)} {apptCount(c.id) === 1 ? 'Termin' : 'Termine'}
+                  </span>
+                  <span className="text-xs font-medium flex items-center gap-1" style={{ color: 'var(--jb-accent)' }}>
+                    Details ansehen <ChevronRight size={12} />
+                  </span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ============================================================
+//                   CUSTOMER DETAIL VIEW
+// ============================================================
+function CustomerDetailView({ customer, appointments, staff, onBack, onEdit, onDelete, onNewAppointment, onAppointmentClick, onComplete }) {
+  const today = fmtDate(new Date());
+  const upcoming = appointments.filter(a => a.date >= today && a.status !== 'completed').sort((a, b) => a.date.localeCompare(b.date));
+  const history = appointments.filter(a => a.date < today || a.status === 'completed').sort((a, b) => b.date.localeCompare(a.date));
+  const totalSpent = history.reduce((sum, a) => sum + (getTreatment(a.treatmentId)?.price || 0), 0);
+  const staffById = (id) => staff.find(s => s.id === id);
+
+  return (
+    <div className="jb-fade-in">
+      <button onClick={onBack} className="jb-btn-ghost mb-6" style={{ border: 'none', padding: '6px 0' }}>
+        <ArrowLeft size={16} /> Zurück zur Übersicht
+      </button>
+
+      <div className="grid gap-6 jb-detail-grid" style={{ gridTemplateColumns: 'minmax(0, 1fr) 360px' }}>
+        <div className="space-y-6">
+          <div className="jb-card p-7 jb-shadow">
+            <div className="flex items-start gap-5 flex-wrap">
+              <div className="w-20 h-20 rounded-full flex items-center justify-center jb-display text-3xl flex-shrink-0"
+                style={{ background: 'var(--jb-accent-soft)', color: 'var(--jb-accent-deep)', fontWeight: 600 }}>
+                {customer.firstName.charAt(0)}{customer.lastName.charAt(0)}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-xs uppercase tracking-widest mb-1" style={{ color: 'var(--jb-muted)', letterSpacing: '0.18em' }}>Kundenkartei</p>
+                <h2 className="jb-display text-4xl leading-tight" style={{ fontWeight: 500 }}>
+                  {customer.firstName} <span className="jb-italic" style={{ color: 'var(--jb-accent)' }}>{customer.lastName}</span>
+                </h2>
+                <p className="jb-italic mt-1" style={{ color: 'var(--jb-text-soft)' }}>
+                  Kundin seit {fmtDateShort(new Date(customer.createdAt))}
+                </p>
+              </div>
+              <div className="flex flex-col gap-2">
+                <button onClick={onEdit} className="jb-btn-ghost text-xs" style={{ padding: '6px 12px' }}>
+                  <Edit2 size={13} /> Bearbeiten
+                </button>
+                <button onClick={onDelete} className="jb-btn-danger text-xs" style={{ padding: '6px 12px' }}>
+                  <Trash2 size={13} /> Löschen
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="jb-display text-2xl" style={{ fontWeight: 500 }}>Anstehende Termine</h3>
+              <button onClick={onNewAppointment} className="jb-btn-ghost text-xs" style={{ padding: '6px 12px' }}>
+                <Plus size={13} /> Neuer Termin
+              </button>
+            </div>
+            {upcoming.length === 0 ? (
+              <div className="jb-card p-6 text-center" style={{ background: 'var(--jb-bg-alt)' }}>
+                <p className="text-sm" style={{ color: 'var(--jb-muted)' }}>Keine anstehenden Termine</p>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {upcoming.map(a => {
+                  const t = getTreatment(a.treatmentId);
+                  const loc = LOCATIONS.find(l => l.id === a.location);
+                  const s = staffById(a.staffId);
+                  return (
+                    <div key={a.id} className="jb-card p-4 jb-shadow flex items-center gap-4 flex-wrap">
+                      <div className="text-center" style={{ minWidth: 64 }}>
+                        <div className="text-xs uppercase tracking-wider" style={{ color: 'var(--jb-muted)' }}>
+                          {MONTHS_DE[parseDate(a.date).getMonth()].slice(0, 3)}
+                        </div>
+                        <div className="jb-display text-2xl" style={{ fontWeight: 600, color: 'var(--jb-accent-deep)' }}>
+                          {parseDate(a.date).getDate()}
+                        </div>
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="font-medium">{t?.name || 'Behandlung'}</div>
+                        <div className="text-xs flex items-center gap-3 mt-0.5 flex-wrap" style={{ color: 'var(--jb-muted)' }}>
+                          <span className="flex items-center gap-1"><Clock size={12} /> {a.time} · {t?.duration} Min</span>
+                          <span className="flex items-center gap-1"><MapPin size={12} /> {loc?.name}</span>
+                          {s && (
+                            <span className="flex items-center gap-1">
+                              <span style={{ width: 8, height: 8, borderRadius: '50%', background: s.color, display: 'inline-block' }}></span>
+                              {s.name}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <button onClick={() => onComplete(a.id)} title="Als durchgeführt markieren" style={{ padding: 8, borderRadius: 4, color: 'var(--jb-sage)', background: 'transparent', border: 'none', cursor: 'pointer' }}>
+                          <Check size={16} />
+                        </button>
+                        <button onClick={() => onAppointmentClick(a)} style={{ padding: 8, borderRadius: 4, color: 'var(--jb-text-soft)', background: 'transparent', border: 'none', cursor: 'pointer' }}>
+                          <Edit2 size={14} />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          <div>
+            <h3 className="jb-display text-2xl mb-3" style={{ fontWeight: 500 }}>Behandlungshistorie</h3>
+            {history.length === 0 ? (
+              <div className="jb-card p-6 text-center" style={{ background: 'var(--jb-bg-alt)' }}>
+                <p className="text-sm" style={{ color: 'var(--jb-muted)' }}>Noch keine durchgeführten Behandlungen</p>
+              </div>
+            ) : (
+              <div className="jb-card jb-shadow">
+                {history.map((a, idx) => {
+                  const t = getTreatment(a.treatmentId);
+                  const loc = LOCATIONS.find(l => l.id === a.location);
+                  const s = staffById(a.staffId);
+                  return (
+                    <div key={a.id} onClick={() => onAppointmentClick(a)}
+                      className="p-4 cursor-pointer transition-colors"
+                      style={{ borderTop: idx > 0 ? '1px solid var(--jb-border-soft)' : 'none' }}
+                      onMouseEnter={(e) => e.currentTarget.style.background = 'var(--jb-bg-alt)'}
+                      onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}>
+                      <div className="flex items-start gap-4">
+                        <div style={{ width: 8, height: 8, borderRadius: '50%', marginTop: 8, flexShrink: 0, background: s?.color || 'var(--jb-accent)' }}></div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-baseline justify-between gap-3 flex-wrap">
+                            <div className="font-medium">{t?.name || 'Behandlung'}</div>
+                            <div className="text-xs" style={{ color: 'var(--jb-muted)' }}>
+                              {fmtDateLong(parseDate(a.date))} · {a.time}
+                            </div>
+                          </div>
+                          <div className="text-xs mt-1 flex items-center gap-3 flex-wrap" style={{ color: 'var(--jb-muted)' }}>
+                            <span className="flex items-center gap-1"><MapPin size={11} /> {loc?.name}</span>
+                            {s && <span className="flex items-center gap-1"><User size={11} /> {s.name}</span>}
+                            {t?.price && <span className="flex items-center gap-1"><Euro size={11} /> {fmtPrice(t.price)}</span>}
+                          </div>
+                          {a.notes && (
+                            <p className="text-sm mt-2 jb-italic" style={{ color: 'var(--jb-text-soft)' }}>
+                              „{a.notes}"
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="space-y-4">
+          <div className="jb-card p-5 jb-shadow">
+            <h4 className="text-xs uppercase tracking-widest mb-4" style={{ color: 'var(--jb-muted)', letterSpacing: '0.18em' }}>Kontakt</h4>
+
+            {/* Quick action buttons */}
+            {(customer.phone || customer.email) && (
+              <div className="grid gap-2 mb-4" style={{ gridTemplateColumns: customer.phone && customer.email ? '1fr 1fr' : '1fr' }}>
+                {customer.phone && (
+                  <a href={`tel:${cleanTel(customer.phone)}`}
+                    className="flex items-center justify-center gap-2 rounded transition-all"
+                    style={{
+                      padding: '10px 12px', fontSize: 13, fontWeight: 500,
+                      background: 'var(--jb-text)', color: 'var(--jb-bg-alt)',
+                      textDecoration: 'none', cursor: 'pointer'
+                    }}
+                    onMouseEnter={(e) => e.currentTarget.style.background = 'var(--jb-accent-deep)'}
+                    onMouseLeave={(e) => e.currentTarget.style.background = 'var(--jb-text)'}>
+                    <Phone size={14} /> Anrufen
+                  </a>
+                )}
+                {customer.phone && (
+                  <a href={`https://wa.me/${cleanWhatsApp(customer.phone)}`} target="_blank" rel="noopener noreferrer"
+                    className="flex items-center justify-center gap-2 rounded transition-all"
+                    style={{
+                      padding: '10px 12px', fontSize: 13, fontWeight: 500,
+                      background: '#25D366', color: '#FFFFFF',
+                      textDecoration: 'none', cursor: 'pointer'
+                    }}
+                    onMouseEnter={(e) => e.currentTarget.style.background = '#1DA851'}
+                    onMouseLeave={(e) => e.currentTarget.style.background = '#25D366'}>
+                    <MessageCircle size={14} /> WhatsApp
+                  </a>
+                )}
+              </div>
+            )}
+            {customer.email && (
+              <a href={`mailto:${customer.email}`}
+                className="flex items-center justify-center gap-2 rounded transition-all mb-4"
+                style={{
+                  padding: '10px 12px', fontSize: 13, fontWeight: 500, width: '100%',
+                  background: 'transparent', color: 'var(--jb-text)',
+                  textDecoration: 'none', cursor: 'pointer',
+                  border: '1px solid var(--jb-border)', boxSizing: 'border-box'
+                }}
+                onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--jb-bg-alt)'; e.currentTarget.style.borderColor = 'var(--jb-accent)'; }}
+                onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.borderColor = 'var(--jb-border)'; }}>
+                <Mail size={14} /> E-Mail schreiben
+              </a>
+            )}
+
+            <div className="space-y-3 text-sm">
+              <InfoRow icon={<Mail size={14} />} value={customer.email} />
+              <InfoRow icon={<Phone size={14} />} value={customer.phone} />
+              <InfoRow icon={<Home size={14} />} value={customer.address} multiline />
+              {customer.birthDate && (
+                <InfoRow icon={<Cake size={14} />} value={fmtDateShort(parseDate(customer.birthDate))} />
+              )}
+            </div>
+          </div>
+
+          {customer.notes && (
+            <div className="jb-card p-5 jb-shadow" style={{ background: 'var(--jb-rose-soft)' }}>
+              <h4 className="text-xs uppercase tracking-widest mb-3 flex items-center gap-2" style={{ color: 'var(--jb-accent-deep)', letterSpacing: '0.18em' }}>
+                <FileText size={12} /> Anmerkungen
+              </h4>
+              <p className="text-sm leading-relaxed jb-italic" style={{ color: 'var(--jb-text)' }}>
+                {customer.notes}
+              </p>
+            </div>
+          )}
+
+          <div className="jb-card p-5 jb-shadow">
+            <h4 className="text-xs uppercase tracking-widest mb-4" style={{ color: 'var(--jb-muted)', letterSpacing: '0.18em' }}>Statistik</h4>
+            <div className="grid grid-cols-2 gap-4">
+              <Stat label="Behandlungen" value={history.length} />
+              <Stat label="Anstehend" value={upcoming.length} />
+              <Stat label="Umsatz gesamt" value={`${totalSpent.toFixed(0)} €`} fullWidth />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function InfoRow({ icon, value, multiline }) {
+  return (
+    <div className="flex items-start gap-3" style={{ color: 'var(--jb-text-soft)' }}>
+      <span style={{ marginTop: 2, flexShrink: 0, color: 'var(--jb-muted)' }}>{icon}</span>
+      <span style={{ wordBreak: 'break-word', whiteSpace: multiline ? 'pre-wrap' : 'normal' }}>{value || '—'}</span>
+    </div>
+  );
+}
+
+function Stat({ label, value, fullWidth }) {
+  return (
+    <div style={{ gridColumn: fullWidth ? 'span 2' : 'auto' }}>
+      <div className="jb-display text-3xl" style={{ fontWeight: 500, color: 'var(--jb-accent-deep)' }}>{value}</div>
+      <div className="text-xs mt-1" style={{ color: 'var(--jb-muted)' }}>{label}</div>
+    </div>
+  );
+}
+
+// ============================================================
+//                  CUSTOMER PICKER
+// ============================================================
+function CustomerPicker({ customers, selectedId, onChange, onCreateNew }) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const wrapperRef = useRef(null);
+  const inputRef = useRef(null);
+
+  const selected = customers.find(c => c.id === selectedId);
+
+  const filtered = customers.filter(c => {
+    const q = query.trim().toLowerCase();
+    if (!q) return true;
+    return `${c.firstName} ${c.lastName}`.toLowerCase().includes(q) ||
+      (c.email && c.email.toLowerCase().includes(q)) || (c.phone && c.phone.includes(q));
+  }).slice(0, 50);
+
+  useEffect(() => {
+    if (!open) return;
+    const handler = (e) => {
+      if (wrapperRef.current && !wrapperRef.current.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, [open]);
+
+  useEffect(() => { if (open && inputRef.current) inputRef.current.focus(); }, [open]);
+
+  return (
+    <div ref={wrapperRef} style={{ position: 'relative' }}>
+      <button
+        type="button" onClick={() => setOpen(o => !o)}
+        className="jb-input flex items-center justify-between"
+        style={{ cursor: 'pointer', textAlign: 'left' }}
+      >
+        <span className="flex items-center gap-2 min-w-0" style={{ color: selected ? 'var(--jb-text)' : 'var(--jb-muted)' }}>
+          {selected ? (
+            <React.Fragment>
+              <span className="rounded-full flex items-center justify-center jb-display flex-shrink-0"
+                style={{ width: 24, height: 24, fontSize: 11, background: 'var(--jb-accent-soft)', color: 'var(--jb-accent-deep)', fontWeight: 600 }}>
+                {selected.firstName.charAt(0)}{selected.lastName.charAt(0)}
+              </span>
+              <span className="truncate">{selected.firstName} {selected.lastName}</span>
+            </React.Fragment>
+          ) : (
+            <React.Fragment><Search size={14} /> Kundin suchen oder anlegen…</React.Fragment>
+          )}
+        </span>
+        <ChevronDown size={16} style={{ color: 'var(--jb-muted)' }} />
+      </button>
+
+      {open && (
+        <div className="jb-card jb-shadow-lg" style={{ position: 'absolute', top: '100%', marginTop: 4, left: 0, right: 0, zIndex: 20, background: 'var(--jb-surface)' }}>
+          <div className="p-2" style={{ borderBottom: '1px solid var(--jb-border-soft)' }}>
+            <div style={{ position: 'relative' }}>
+              <Search size={14} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--jb-muted)' }} />
+              <input ref={inputRef} className="jb-input"
+                value={query} onChange={e => setQuery(e.target.value)}
+                placeholder="Name, Telefon oder E-Mail …"
+                style={{ paddingLeft: 32 }} />
+            </div>
+          </div>
+          <div style={{ maxHeight: 256, overflowY: 'auto', padding: '4px 0' }}>
+            {filtered.length === 0 ? (
+              <div className="px-3 py-6 text-center text-sm" style={{ color: 'var(--jb-muted)' }}>
+                {query ? `Keine Kundin mit „${query}"` : 'Noch keine Kundinnen'}
+              </div>
+            ) : (
+              filtered.map(c => (
+                <button type="button" key={c.id}
+                  onClick={() => { onChange(c.id); setOpen(false); setQuery(''); }}
+                  className="flex items-center gap-3"
+                  style={{ width: '100%', textAlign: 'left', padding: '8px 12px', background: c.id === selectedId ? 'var(--jb-bg-alt)' : 'transparent', border: 'none', cursor: 'pointer', fontFamily: 'inherit' }}
+                  onMouseEnter={(e) => e.currentTarget.style.background = 'var(--jb-bg-alt)'}
+                  onMouseLeave={(e) => e.currentTarget.style.background = c.id === selectedId ? 'var(--jb-bg-alt)' : 'transparent'}>
+                  <div className="rounded-full flex items-center justify-center jb-display flex-shrink-0"
+                    style={{ width: 32, height: 32, fontSize: 12, background: 'var(--jb-accent-soft)', color: 'var(--jb-accent-deep)', fontWeight: 600 }}>
+                    {c.firstName.charAt(0)}{c.lastName.charAt(0)}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-sm font-medium truncate">{c.firstName} {c.lastName}</div>
+                    <div className="text-xs truncate" style={{ color: 'var(--jb-muted)' }}>
+                      {c.phone || c.email || 'keine Kontaktdaten'}
+                    </div>
+                  </div>
+                </button>
+              ))
+            )}
+          </div>
+          <div style={{ padding: 6, borderTop: '1px solid var(--jb-border-soft)' }}>
+            <button type="button"
+              onClick={() => { onCreateNew(query); setOpen(false); setQuery(''); }}
+              className="flex items-center gap-2"
+              style={{ width: '100%', textAlign: 'left', padding: '8px 12px', borderRadius: 4, fontSize: 14, color: 'var(--jb-accent-deep)', fontWeight: 500, background: 'transparent', border: 'none', cursor: 'pointer', fontFamily: 'inherit' }}
+              onMouseEnter={(e) => e.currentTarget.style.background = 'var(--jb-bg-alt)'}
+              onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}>
+              <UserPlus size={14} />
+              {query.trim() ? `„${query.trim()}" als neue Kundin anlegen` : 'Neue Kundin anlegen'}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ============================================================
+//                    STAFF PICKER
+// ============================================================
+function StaffPicker({ staff, selectedId, onChange, onAddStaff }) {
+  const [showAdd, setShowAdd] = useState(false);
+  const [name, setName] = useState('');
+
+  const handleAdd = () => {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    const newStaff = onAddStaff(trimmed);
+    if (newStaff) {
+      onChange(newStaff.id);
+      setName(''); setShowAdd(false);
+    }
+  };
+
+  return (
+    <div className="space-y-2">
+      <div className="flex flex-wrap gap-2">
+        {staff.map(s => (
+          <button key={s.id} type="button" onClick={() => onChange(s.id)}
+            className="flex items-center gap-2"
+            style={{
+              padding: '8px 12px', borderRadius: 6, fontSize: 14, transition: 'all .15s',
+              border: selectedId === s.id ? `1px solid ${s.color}` : '1px solid var(--jb-border)',
+              background: selectedId === s.id ? `${s.color}1A` : 'var(--jb-surface)',
+              color: 'var(--jb-text)', cursor: 'pointer', fontFamily: 'inherit'
+            }}>
+            <span style={{ width: 10, height: 10, borderRadius: '50%', background: s.color, display: 'inline-block' }}></span>
+            {s.name}
+            {selectedId === s.id && <Check size={13} style={{ color: s.color }} />}
+          </button>
+        ))}
+        {!showAdd && (
+          <button type="button" onClick={() => setShowAdd(true)}
+            className="flex items-center gap-2"
+            style={{
+              padding: '8px 12px', borderRadius: 6, fontSize: 14,
+              border: '1px dashed var(--jb-border)', background: 'transparent',
+              color: 'var(--jb-muted)', cursor: 'pointer', fontFamily: 'inherit'
+            }}>
+            <UserPlus size={13} /> Neue:r Mitarbeiter:in
+          </button>
+        )}
+      </div>
+      {showAdd && (
+        <div className="flex items-center gap-2 p-3 rounded" style={{ background: 'var(--jb-bg-alt)' }}>
+          <input autoFocus className="jb-input"
+            placeholder="Name eingeben…" value={name}
+            onChange={e => setName(e.target.value)}
+            onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); handleAdd(); } }} />
+          <button type="button" onClick={handleAdd} className="jb-btn-primary" style={{ padding: '8px 14px' }}>
+            <Check size={14} /> Hinzufügen
+          </button>
+          <button type="button" onClick={() => { setShowAdd(false); setName(''); }}
+            style={{ padding: 8, borderRadius: 4, background: 'transparent', border: 'none', cursor: 'pointer' }}>
+            <X size={16} style={{ color: 'var(--jb-muted)' }} />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ============================================================
+//                    APPOINTMENT MODAL
+// ============================================================
+function AppointmentModal({ data, customers, appointments, staff, defaultLocation, onSave, onClose, onDelete, onRequestNewCustomer, onAddStaff }) {
+  const isEdit = !!data.id;
+  const [form, setForm] = useState({
+    id: data.id || null,
+    customerId: data.customerId || '',
+    staffId: data.staffId || (staff[0]?.id || ''),
+    date: data.date || fmtDate(new Date()),
+    time: data.time || '10:00',
+    treatmentId: data.treatmentId || TREATMENTS[0].id,
+    location: data.location || defaultLocation,
+    status: data.status || 'scheduled',
+    notes: data.notes || ''
+  });
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (data.customerId && data.customerId !== form.customerId) {
+      setForm(f => ({ ...f, customerId: data.customerId }));
+    }
+  }, [data.customerId]);
+
+  const handleSubmit = () => {
+    if (!form.customerId) { setError('Bitte wählen Sie eine Kundin'); return; }
+    if (!form.staffId) { setError('Bitte wählen Sie eine:n Mitarbeiter:in'); return; }
+    const conflict = appointments.find(a =>
+      a.id !== form.id && a.staffId === form.staffId &&
+      a.date === form.date && a.time === form.time
+    );
+    if (conflict) { setError('Diese:r Mitarbeiter:in hat zu dieser Zeit bereits einen Termin'); return; }
+    onSave(form);
+  };
+
+  const treatment = getTreatment(form.treatmentId);
+  const grouped = groupTreatments();
+
+  return (
+    <Modal onClose={onClose} title={isEdit ? 'Termin bearbeiten' : 'Neuer Termin'} maxWidth={600}>
+      <div className="space-y-4">
+        <Field label="Kundin">
+          <CustomerPicker customers={customers} selectedId={form.customerId}
+            onChange={(id) => setForm(f => ({ ...f, customerId: id }))}
+            onCreateNew={(query) => onRequestNewCustomer(query)} />
+        </Field>
+
+        <Field label="Behandlung">
+          <select className="jb-input" value={form.treatmentId}
+            onChange={e => setForm(f => ({ ...f, treatmentId: e.target.value }))}>
+            {grouped.map(group => (
+              <optgroup key={group.cat} label={group.cat}>
+                {group.items.map(t => (
+                  <option key={t.id} value={t.id}>
+                    {t.name} · {t.duration} Min · {t.price} €
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </Field>
+
+        <Field label="Mitarbeiter:in">
+          <StaffPicker staff={staff} selectedId={form.staffId}
+            onChange={(id) => setForm(f => ({ ...f, staffId: id }))}
+            onAddStaff={onAddStaff} />
+        </Field>
+
+        <div className="grid grid-cols-2 gap-3 jb-modal-grid-2">
+          <Field label="Datum">
+            <input type="date" className="jb-input" value={form.date}
+              onChange={e => setForm(f => ({ ...f, date: e.target.value }))} />
+          </Field>
+          <Field label="Uhrzeit">
+            <select className="jb-input" value={form.time}
+              onChange={e => setForm(f => ({ ...f, time: e.target.value }))}>
+              {HOURS.map(h => <option key={h} value={h}>{h}</option>)}
+            </select>
+          </Field>
+        </div>
+
+        <Field label="Standort">
+          <div className="grid grid-cols-2 gap-2">
+            {LOCATIONS.map(l => (
+              <button key={l.id} type="button"
+                onClick={() => setForm(f => ({ ...f, location: l.id }))}
+                style={{
+                  padding: 12, borderRadius: 4, textAlign: 'left', fontSize: 14, transition: 'all .15s',
+                  border: form.location === l.id ? '1px solid var(--jb-accent)' : '1px solid var(--jb-border)',
+                  background: form.location === l.id ? 'var(--jb-rose-soft)' : 'var(--jb-surface)',
+                  color: 'var(--jb-text)', cursor: 'pointer', fontFamily: 'inherit'
+                }}>
+                <div className="font-medium flex items-center gap-2">
+                  <MapPin size={13} /> {l.name}
+                </div>
+                <div className="text-xs mt-0.5" style={{ color: 'var(--jb-muted)' }}>{l.address}</div>
+              </button>
+            ))}
+          </div>
+        </Field>
+
+        {isEdit && (
+          <Field label="Status">
+            <div className="flex gap-2">
+              {[{ v: 'scheduled', l: 'Geplant' }, { v: 'completed', l: 'Durchgeführt' }].map(s => (
+                <button key={s.v} type="button" onClick={() => setForm(f => ({ ...f, status: s.v }))}
+                  style={{
+                    padding: '8px 16px', borderRadius: 4, fontSize: 14, transition: 'all .15s',
+                    border: form.status === s.v ? '1px solid var(--jb-accent)' : '1px solid var(--jb-border)',
+                    background: form.status === s.v ? 'var(--jb-rose-soft)' : 'var(--jb-surface)',
+                    cursor: 'pointer', fontFamily: 'inherit'
+                  }}>{s.l}</button>
+              ))}
+            </div>
+          </Field>
+        )}
+
+        <Field label="Notizen (optional)">
+          <textarea className="jb-input" rows="3" value={form.notes}
+            onChange={e => setForm(f => ({ ...f, notes: e.target.value }))}
+            placeholder="Verlauf der Behandlung, besondere Wünsche, Reaktionen…"
+            style={{ resize: 'vertical', fontFamily: 'Outfit, sans-serif' }} />
+        </Field>
+
+        {treatment && (
+          <div className="p-3 rounded text-sm flex items-center gap-2" style={{ background: 'var(--jb-bg-alt)', color: 'var(--jb-text-soft)' }}>
+            <Sparkles size={14} style={{ color: 'var(--jb-accent)' }} />
+            <span>{treatment.duration} Min · {fmtPrice(treatment.price)}</span>
+          </div>
+        )}
+
+        {error && (
+          <div className="p-3 rounded text-sm flex items-center gap-2" style={{ background: 'rgba(184,87,76,0.08)', color: 'var(--jb-error)' }}>
+            <AlertCircle size={14} /> {error}
+          </div>
+        )}
+      </div>
+
+      <div className="flex items-center justify-between gap-3 mt-6 pt-5" style={{ borderTop: '1px solid var(--jb-border-soft)' }}>
+        {isEdit ? (
+          <button onClick={() => onDelete(form.id)} className="jb-btn-danger">
+            <Trash2 size={14} /> Löschen
+          </button>
+        ) : <span />}
+        <div className="flex gap-2">
+          <button onClick={onClose} className="jb-btn-ghost">Abbrechen</button>
+          <button onClick={handleSubmit} className="jb-btn-primary">
+            <Check size={16} /> {isEdit ? 'Speichern' : 'Termin anlegen'}
+          </button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+// ============================================================
+//                     CUSTOMER MODAL
+// ============================================================
+function CustomerModal({ data, onSave, onClose }) {
+  const parseName = (full) => {
+    if (!full) return { first: '', last: '' };
+    const parts = full.trim().split(/\s+/);
+    if (parts.length === 1) return { first: parts[0], last: '' };
+    return { first: parts[0], last: parts.slice(1).join(' ') };
+  };
+
+  const isEdit = data && data.id;
+  const initial = data && !isEdit && data.prefillName ? parseName(data.prefillName) : null;
+
+  const [form, setForm] = useState({
+    id: isEdit ? data.id : null,
+    firstName: isEdit ? data.firstName : (initial?.first || ''),
+    lastName:  isEdit ? data.lastName  : (initial?.last  || ''),
+    email:     isEdit ? data.email     : '',
+    phone:     isEdit ? data.phone     : '',
+    birthDate: isEdit ? data.birthDate : '',
+    address:   isEdit ? data.address   : '',
+    notes:     isEdit ? data.notes     : ''
+  });
+  const [error, setError] = useState('');
+
+  const handleSubmit = () => {
+    if (!form.firstName.trim() || !form.lastName.trim()) {
+      setError('Vor- und Nachname sind erforderlich');
+      return;
+    }
+    onSave(form);
+  };
+
+  return (
+    <Modal onClose={onClose} title={isEdit ? 'Kundin bearbeiten' : 'Neue Kundin anlegen'} zIndex={60}>
+      <div className="space-y-4">
+        <div className="grid grid-cols-2 gap-3 jb-modal-grid-2">
+          <Field label="Vorname *">
+            <input className="jb-input" value={form.firstName}
+              onChange={e => setForm(f => ({ ...f, firstName: e.target.value }))} />
+          </Field>
+          <Field label="Nachname *">
+            <input className="jb-input" value={form.lastName}
+              onChange={e => setForm(f => ({ ...f, lastName: e.target.value }))} />
+          </Field>
+        </div>
+
+        <Field label="Telefon">
+          <input type="tel" className="jb-input" value={form.phone}
+            onChange={e => setForm(f => ({ ...f, phone: e.target.value }))}
+            placeholder="+49 …" />
+        </Field>
+
+        <Field label="E-Mail">
+          <input type="email" className="jb-input" value={form.email}
+            onChange={e => setForm(f => ({ ...f, email: e.target.value }))} />
+        </Field>
+
+        <div className="grid grid-cols-2 gap-3 jb-modal-grid-2">
+          <Field label="Geburtsdatum">
+            <input type="date" className="jb-input" value={form.birthDate}
+              onChange={e => setForm(f => ({ ...f, birthDate: e.target.value }))} />
+          </Field>
+          <Field label="Adresse">
+            <input className="jb-input" value={form.address}
+              onChange={e => setForm(f => ({ ...f, address: e.target.value }))}
+              placeholder="Straße, PLZ Ort" />
+          </Field>
+        </div>
+
+        <Field label="Anmerkungen / Besonderheiten">
+          <textarea className="jb-input" rows="4" value={form.notes}
+            onChange={e => setForm(f => ({ ...f, notes: e.target.value }))}
+            placeholder="z.B. Allergien, Hauttyp, Vorlieben, Unverträglichkeiten…"
+            style={{ resize: 'vertical', fontFamily: 'Outfit, sans-serif' }} />
+        </Field>
+
+        {error && (
+          <div className="p-3 rounded text-sm flex items-center gap-2" style={{ background: 'rgba(184,87,76,0.08)', color: 'var(--jb-error)' }}>
+            <AlertCircle size={14} /> {error}
+          </div>
+        )}
+      </div>
+
+      <div className="flex items-center justify-end gap-2 mt-6 pt-5" style={{ borderTop: '1px solid var(--jb-border-soft)' }}>
+        <button onClick={onClose} className="jb-btn-ghost">Abbrechen</button>
+        <button onClick={handleSubmit} className="jb-btn-primary">
+          <Check size={16} /> {isEdit ? 'Änderungen speichern' : 'Anlegen'}
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
+// ============================================================
+//                STAFF MANAGEMENT MODAL
+// ============================================================
+function StaffManagementModal({ staff, onAdd, onUpdate, onDelete, notifPermission, onRequestNotif, onClose }) {
+  const [newName, setNewName] = useState('');
+  const [editingId, setEditingId] = useState(null);
+  const [editName, setEditName] = useState('');
+
+  const notifStatusText = {
+    granted:     { label: 'Aktiviert',                        color: 'var(--jb-sage)' },
+    denied:      { label: 'Vom Browser blockiert',            color: 'var(--jb-error)' },
+    default:     { label: 'Noch nicht aktiviert',             color: 'var(--jb-muted)' },
+    unsupported: { label: 'Vom Browser nicht unterstützt',    color: 'var(--jb-muted)' },
+  }[notifPermission] || { label: 'Unbekannt', color: 'var(--jb-muted)' };
+
+  return (
+    <Modal onClose={onClose} title="Einstellungen">
+      {/* === Notifications section === */}
+      <h4 className="text-xs uppercase tracking-widest mb-3" style={{ color: 'var(--jb-muted)', letterSpacing: '0.18em' }}>
+        Benachrichtigungen
+      </h4>
+      <div className="jb-card p-4 mb-5" style={{ background: 'var(--jb-bg-alt)' }}>
+        <div className="flex items-start gap-3">
+          {notifPermission === 'granted' ? <Bell size={18} style={{ color: 'var(--jb-sage)', flexShrink: 0, marginTop: 2 }} />
+            : <BellOff size={18} style={{ color: 'var(--jb-muted)', flexShrink: 0, marginTop: 2 }} />}
+          <div className="flex-1 min-w-0">
+            <div className="text-sm font-medium" style={{ color: 'var(--jb-text)' }}>Push-Benachrichtigungen</div>
+            <div className="text-xs mt-0.5" style={{ color: notifStatusText.color }}>
+              Status: {notifStatusText.label}
+            </div>
+            <p className="text-xs mt-2 leading-relaxed" style={{ color: 'var(--jb-text-soft)' }}>
+              Wenn aktiviert, werden Sie 10 Minuten vor und beim Beginn jeder Behandlung benachrichtigt – auch über die täglichen Buchhaltungs-Erinnerungen um 9 und 18 Uhr.
+            </p>
+            {notifPermission === 'default' && (
+              <button onClick={onRequestNotif} className="jb-btn-primary mt-3" style={{ padding: '8px 14px', fontSize: 13 }}>
+                <Bell size={14} /> Benachrichtigungen aktivieren
+              </button>
+            )}
+            {notifPermission === 'denied' && (
+              <p className="text-xs mt-3 jb-italic" style={{ color: 'var(--jb-error)' }}>
+                Bitte in den Browsereinstellungen für diese Seite freigeben.
+              </p>
+            )}
+            {notifPermission === 'granted' && (
+              <p className="text-xs mt-3 jb-italic" style={{ color: 'var(--jb-text-soft)' }}>
+                Tipp: Auf dem iPhone bitte die Seite über das Teilen-Menü „Zum Home-Bildschirm" hinzufügen, damit Benachrichtigungen zuverlässig funktionieren.
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className="jb-hairline mb-5"></div>
+
+      {/* === Team section === */}
+      <h4 className="text-xs uppercase tracking-widest mb-3" style={{ color: 'var(--jb-muted)', letterSpacing: '0.18em' }}>
+        Team
+      </h4>
+      <p className="text-sm mb-4" style={{ color: 'var(--jb-text-soft)' }}>
+        Verwalten Sie alle Mitarbeiter:innen. Jede Person erhält eine eigene Farbe für den Kalender.
+      </p>
+
+      <div className="space-y-2 mb-5">
+        {staff.map(s => (
+          <div key={s.id} className="jb-card p-3 flex items-center gap-3">
+            <input type="color" value={s.color}
+              onChange={e => onUpdate(s.id, { color: e.target.value })}
+              style={{ width: 36, height: 36, borderRadius: '50%', cursor: 'pointer', border: 'none', background: s.color }} />
+            {editingId === s.id ? (
+              <input autoFocus className="jb-input flex-1" value={editName}
+                onChange={e => setEditName(e.target.value)}
+                onBlur={() => { if (editName.trim()) onUpdate(s.id, { name: editName.trim() }); setEditingId(null); }}
+                onKeyDown={e => {
+                  if (e.key === 'Enter') { if (editName.trim()) onUpdate(s.id, { name: editName.trim() }); setEditingId(null); }
+                  if (e.key === 'Escape') setEditingId(null);
+                }} />
+            ) : (
+              <button onClick={() => { setEditingId(s.id); setEditName(s.name); }}
+                style={{ flex: 1, textAlign: 'left', fontWeight: 500, background: 'transparent', border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: 14, color: 'var(--jb-text)' }}>
+                {s.name}
+              </button>
+            )}
+            <button onClick={() => onDelete(s.id)}
+              style={{ padding: 8, borderRadius: 4, color: 'var(--jb-error)', background: 'transparent', border: 'none', cursor: 'pointer' }}
+              title="Entfernen">
+              <Trash2 size={15} />
+            </button>
+          </div>
+        ))}
+      </div>
+
+      <h4 className="text-xs uppercase tracking-widest mb-3" style={{ color: 'var(--jb-muted)', letterSpacing: '0.18em' }}>Neue:r Mitarbeiter:in</h4>
+      <div className="flex gap-2">
+        <input className="jb-input" placeholder="Name eingeben…" value={newName}
+          onChange={e => setNewName(e.target.value)}
+          onKeyDown={e => {
+            if (e.key === 'Enter' && newName.trim()) {
+              onAdd(newName.trim()); setNewName('');
+            }
+          }} />
+        <button onClick={() => { if (newName.trim()) { onAdd(newName.trim()); setNewName(''); } }}
+          className="jb-btn-primary" disabled={!newName.trim()}>
+          <Plus size={16} /> Hinzufügen
+        </button>
+      </div>
+
+      <div className="flex justify-end mt-6 pt-5" style={{ borderTop: '1px solid var(--jb-border-soft)' }}>
+        <button onClick={onClose} className="jb-btn-ghost">Schließen</button>
+      </div>
+    </Modal>
+  );
+}
+
+// ============================================================
+//                DAILY REMINDER MODAL
+// ============================================================
+function DailyReminderModal({ hour, onClose }) {
+  const isMorning = hour === 9;
+  return (
+    <Modal onClose={onClose} title={isMorning ? 'Guten Morgen ☀️' : 'Tagesabschluss'} maxWidth={460} zIndex={75}>
+      <div className="text-center" style={{ padding: '8px 0 4px' }}>
+        <div className="rounded-full flex items-center justify-center mx-auto mb-4"
+          style={{ width: 64, height: 64, background: 'var(--jb-rose-soft)' }}>
+          <Calculator size={28} style={{ color: 'var(--jb-accent-deep)' }} />
+        </div>
+        <p className="jb-display text-3xl mb-2" style={{ fontWeight: 500 }}>
+          {isMorning ? 'Buchhaltung von gestern' : 'Buchhaltung von heute'}
+        </p>
+        <p className="text-sm jb-italic mb-6" style={{ color: 'var(--jb-text-soft)', lineHeight: 1.6 }}>
+          {isMorning
+            ? 'Ein neuer Tag beginnt. Bitte denken Sie daran, die Buchhaltung des gestrigen Tages abzuschließen, bevor die ersten Kundinnen kommen.'
+            : 'Der Tag neigt sich dem Ende. Bitte denken Sie an die Buchhaltung — Tagesumsätze, Belege und Termine.'}
+        </p>
+      </div>
+      <div className="flex justify-center gap-2">
+        <button onClick={onClose} className="jb-btn-primary" style={{ minWidth: 200, justifyContent: 'center' }}>
+          <Check size={16} /> Verstanden
+        </button>
+      </div>
+      <p className="text-xs jb-italic text-center mt-4" style={{ color: 'var(--jb-muted)' }}>
+        Diese Erinnerung erscheint einmal täglich um {String(hour).padStart(2, '0')}:00 Uhr.
+      </p>
+    </Modal>
+  );
+}
+
+// ============================================================
+//                LOGIN QUOTE MODAL
+// ============================================================
+function LoginQuoteModal({ onClose }) {
+  const quote = useMemo(() => getRandomQuote(), []);
+
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
+  }, [onClose]);
+
+  return (
+    <div
+      className="jb-fade-in"
+      style={{
+        position: 'fixed', inset: 0,
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        padding: 16,
+        background: 'rgba(42,37,32,0.55)',
+        backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)',
+        zIndex: 90
+      }}
+      onClick={onClose}
+    >
+      <div onClick={e => e.stopPropagation()}
+        className="jb-shadow-lg jb-slide-up"
+        style={{
+          maxWidth: 540, width: '100%',
+          background: 'linear-gradient(135deg, #FCF8F3 0%, #F2E4D8 100%)',
+          padding: '52px 36px 40px',
+          position: 'relative', textAlign: 'center',
+          borderRadius: 12,
+          border: '1px solid var(--jb-border-soft)'
+        }}>
+
+        <button onClick={onClose}
+          aria-label="Schließen"
+          style={{
+            position: 'absolute', top: 16, right: 16,
+            padding: 8, background: 'transparent', border: 'none',
+            cursor: 'pointer', borderRadius: '50%',
+            transition: 'background .15s'
+          }}
+          onMouseEnter={e => e.currentTarget.style.background = 'rgba(42,37,32,0.06)'}
+          onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+        >
+          <X size={18} style={{ color: 'var(--jb-muted)' }} />
+        </button>
+
+        {/* Decorative top icon */}
+        <div style={{
+          width: 64, height: 64, borderRadius: '50%',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          background: 'var(--jb-text)',
+          margin: '0 auto 28px',
+          boxShadow: '0 8px 24px rgba(176,137,104,0.3)'
+        }}>
+          <Sparkles size={26} style={{ color: 'var(--jb-accent-soft)' }} />
+        </div>
+
+        {/* Greeting */}
+        <p className="text-xs uppercase tracking-widest mb-4" style={{ color: 'var(--jb-accent-deep)', letterSpacing: '0.22em' }}>
+          Gedanke des Tages
+        </p>
+
+        {/* Quote */}
+        <p className="jb-italic" style={{
+          fontSize: 24, lineHeight: 1.45,
+          color: 'var(--jb-text)',
+          marginBottom: quote.author ? 16 : 32,
+          fontWeight: 400,
+          padding: '0 8px'
+        }}>
+          „{quote.text}"
+        </p>
+
+        {/* Author */}
+        {quote.author && (
+          <p className="text-sm" style={{
+            color: 'var(--jb-text-soft)',
+            letterSpacing: '0.02em',
+            marginBottom: 32,
+            fontStyle: 'normal'
+          }}>
+            — {quote.author}
+          </p>
+        )}
+
+        {/* Action button */}
+        <button onClick={onClose} className="jb-btn-primary"
+          style={{ minWidth: 180, justifyContent: 'center', padding: '12px 24px' }}>
+          <Sparkles size={16} /> Los geht's
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+//                  GLOBAL SEARCH MODAL
+// ============================================================
+function GlobalSearchModal({ customers, appointments, onSelect, onCreateNew, onClose }) {
+  const [query, setQuery] = useState('');
+  const inputRef = useRef(null);
+
+  useEffect(() => {
+    if (inputRef.current) inputRef.current.focus();
+  }, []);
+
+  const filtered = customers.filter(c => {
+    const q = query.trim().toLowerCase();
+    if (!q) return true;
+    return `${c.firstName} ${c.lastName}`.toLowerCase().includes(q) ||
+      (c.email && c.email.toLowerCase().includes(q)) ||
+      (c.phone && c.phone.includes(q));
+  }).slice(0, 30);
+
+  const apptCount = (id) => appointments.filter(a => a.customerId === id).length;
+  const lastVisit = (id) => {
+    const past = appointments.filter(a => a.customerId === id && a.status === 'completed').sort((a, b) => b.date.localeCompare(a.date));
+    return past[0];
+  };
+
+  return (
+    <div
+      className="jb-fade-in"
+      style={{ position: 'fixed', inset: 0, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: 16, paddingTop: '10vh', background: 'rgba(42,37,32,0.4)', backdropFilter: 'blur(4px)', WebkitBackdropFilter: 'blur(4px)', zIndex: 50 }}
+      onClick={onClose}
+    >
+      <div onClick={e => e.stopPropagation()}
+        className="jb-card jb-shadow-lg jb-slide-up"
+        style={{ width: '100%', maxWidth: 600, maxHeight: '80vh', overflow: 'hidden', display: 'flex', flexDirection: 'column', background: 'var(--jb-surface)' }}>
+
+        {/* Search input */}
+        <div className="flex items-center gap-3 p-4" style={{ borderBottom: '1px solid var(--jb-border-soft)' }}>
+          <Search size={18} style={{ color: 'var(--jb-muted)' }} />
+          <input
+            ref={inputRef}
+            type="text"
+            placeholder="Kundin suchen — Name, Telefon oder E-Mail …"
+            value={query}
+            onChange={e => setQuery(e.target.value)}
+            onKeyDown={e => { if (e.key === 'Escape') onClose(); }}
+            style={{
+              flex: 1, fontSize: 16, fontFamily: 'inherit',
+              background: 'transparent', border: 'none', outline: 'none',
+              color: 'var(--jb-text)'
+            }}
+          />
+          <button onClick={onClose} style={{ padding: 4, borderRadius: 4, background: 'transparent', border: 'none', cursor: 'pointer' }}>
+            <X size={18} style={{ color: 'var(--jb-muted)' }} />
+          </button>
+        </div>
+
+        {/* Results */}
+        <div style={{ flex: 1, overflowY: 'auto' }}>
+          {filtered.length === 0 ? (
+            <div className="p-8 text-center">
+              <UserPlus size={28} className="mx-auto mb-3" style={{ color: 'var(--jb-accent)' }} />
+              <p className="jb-display text-2xl mb-1" style={{ fontWeight: 500 }}>Keine Kundin gefunden</p>
+              {query.trim() ? (
+                <React.Fragment>
+                  <p className="text-sm mb-5" style={{ color: 'var(--jb-muted)' }}>
+                    „{query.trim()}" ist noch nicht in der Kartei
+                  </p>
+                  <button onClick={() => onCreateNew(query.trim())} className="jb-btn-primary">
+                    <Plus size={16} /> „{query.trim()}" als neue Kundin anlegen
+                  </button>
+                </React.Fragment>
+              ) : (
+                <p className="text-sm" style={{ color: 'var(--jb-muted)' }}>
+                  Beginnen Sie zu tippen, um zu suchen
+                </p>
+              )}
+            </div>
+          ) : (
+            <div>
+              {filtered.map((c, idx) => {
+                const last = lastVisit(c.id);
+                const lastTreatment = last && getTreatment(last.treatmentId);
+                return (
+                  <button
+                    key={c.id}
+                    onClick={() => onSelect(c.id)}
+                    style={{
+                      width: '100%', textAlign: 'left', padding: '14px 16px',
+                      background: 'transparent', border: 'none', cursor: 'pointer',
+                      borderTop: idx > 0 ? '1px solid var(--jb-border-soft)' : 'none',
+                      fontFamily: 'inherit', display: 'flex', alignItems: 'center', gap: 14,
+                      transition: 'background 0.12s'
+                    }}
+                    onMouseEnter={(e) => e.currentTarget.style.background = 'var(--jb-bg-alt)'}
+                    onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+                  >
+                    <div className="rounded-full flex items-center justify-center jb-display flex-shrink-0"
+                      style={{ width: 44, height: 44, fontSize: 16, background: 'var(--jb-accent-soft)', color: 'var(--jb-accent-deep)', fontWeight: 600 }}>
+                      {c.firstName.charAt(0)}{c.lastName.charAt(0)}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="jb-display truncate" style={{ fontSize: 18, fontWeight: 500, color: 'var(--jb-text)' }}>
+                        {c.firstName} {c.lastName}
+                      </div>
+                      <div className="text-xs flex items-center gap-3 flex-wrap mt-0.5" style={{ color: 'var(--jb-muted)' }}>
+                        {c.phone && <span className="flex items-center gap-1"><Phone size={11} /> {c.phone}</span>}
+                        {c.email && <span className="flex items-center gap-1 truncate"><Mail size={11} /> {c.email}</span>}
+                      </div>
+                      {last && lastTreatment && (
+                        <div className="text-xs mt-1 jb-italic" style={{ color: 'var(--jb-text-soft)' }}>
+                          Zuletzt: {fmtDateShort(parseDate(last.date))} · {lastTreatment.name}
+                        </div>
+                      )}
+                    </div>
+                    <div className="text-xs flex flex-col items-end gap-0.5" style={{ color: 'var(--jb-muted)' }}>
+                      <span>{apptCount(c.id)} {apptCount(c.id) === 1 ? 'Termin' : 'Termine'}</span>
+                      <ChevronRight size={14} style={{ color: 'var(--jb-accent)' }} />
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* Footer with create option (only when there are results but query has text) */}
+        {filtered.length > 0 && query.trim() && (
+          <div style={{ padding: 8, borderTop: '1px solid var(--jb-border-soft)', background: 'var(--jb-bg-alt)' }}>
+            <button
+              onClick={() => onCreateNew(query.trim())}
+              className="flex items-center gap-2"
+              style={{
+                width: '100%', padding: '8px 12px', borderRadius: 4,
+                fontSize: 13, color: 'var(--jb-accent-deep)', fontWeight: 500,
+                background: 'transparent', border: 'none', cursor: 'pointer', fontFamily: 'inherit',
+                justifyContent: 'center'
+              }}
+              onMouseEnter={(e) => e.currentTarget.style.background = 'var(--jb-rose-soft)'}
+              onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}>
+              <UserPlus size={14} />
+              „{query.trim()}" als neue Kundin anlegen
+            </button>
+          </div>
+        )}
+
+        {/* Hint footer */}
+        {filtered.length > 0 && !query.trim() && (
+          <div style={{ padding: '10px 16px', borderTop: '1px solid var(--jb-border-soft)', background: 'var(--jb-bg-alt)' }}>
+            <p className="text-xs jb-italic text-center" style={{ color: 'var(--jb-muted)' }}>
+              Tipp: Zum Schließen ESC drücken
+            </p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+//                     SHARED COMPONENTS
+// ============================================================
+function Modal({ children, title, onClose, maxWidth = 540, zIndex = 50 }) {
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = ''; };
+  }, [onClose]);
+
+  return (
+    <div
+      className="jb-fade-in"
+      style={{ position: 'fixed', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, background: 'rgba(42,37,32,0.4)', backdropFilter: 'blur(4px)', WebkitBackdropFilter: 'blur(4px)', zIndex }}
+      onClick={onClose}
+    >
+      <div onClick={e => e.stopPropagation()}
+        className="jb-card jb-shadow-lg jb-slide-up"
+        style={{ width: '100%', maxHeight: '90vh', overflowY: 'auto', maxWidth, background: 'var(--jb-surface)' }}>
+        <div className="flex items-center justify-between p-6 pb-4" style={{ position: 'sticky', top: 0, zIndex: 10, background: 'var(--jb-surface)' }}>
+          <h2 className="jb-display text-2xl" style={{ fontWeight: 500 }}>{title}</h2>
+          <button onClick={onClose} style={{ padding: 4, borderRadius: 4, background: 'transparent', border: 'none', cursor: 'pointer' }}>
+            <X size={20} style={{ color: 'var(--jb-muted)' }} />
+          </button>
+        </div>
+        <div style={{ padding: '0 24px 24px' }}>{children}</div>
+      </div>
+    </div>
+  );
+}
+
+function Field({ label, children }) {
+  return (
+    <label className="block">
+      <div className="text-xs uppercase tracking-wider mb-1.5" style={{ color: 'var(--jb-muted)', letterSpacing: '0.1em' }}>{label}</div>
+      {children}
+    </label>
+  );
+}
+
+function ConfirmDialog({ title, message, onConfirm, onCancel }) {
+  return (
+    <Modal onClose={onCancel} title={title} zIndex={70}>
+      <p className="text-sm leading-relaxed mb-6" style={{ color: 'var(--jb-text-soft)' }}>{message}</p>
+      <div className="flex justify-end gap-2">
+        <button onClick={onCancel} className="jb-btn-ghost">Abbrechen</button>
+        <button onClick={onConfirm} className="jb-btn-primary" style={{ background: 'var(--jb-error)' }}>
+          <Trash2 size={14} /> Endgültig löschen
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
+function Toast({ msg }) {
+  return (
+    <div className="jb-slide-up" style={{ position: 'fixed', bottom: 24, left: '50%', transform: 'translateX(-50%)', zIndex: 80 }}>
+      <div className="jb-card jb-shadow-lg flex items-center gap-3" style={{ padding: '12px 20px', background: 'var(--jb-text)', color: 'var(--jb-bg-alt)', border: 'none' }}>
+        <Check size={16} style={{ color: 'var(--jb-accent-soft)' }} />
+        <span className="text-sm">{msg}</span>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+//                       MOUNT
+// ============================================================
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<JamielahBeautyApp />);
+  </script>
+</body>
+</html>
